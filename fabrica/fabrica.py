@@ -71,11 +71,16 @@ def pop(sr, f0=700, dur=0.14):
     x = np.arange(int(dur*sr))/sr; return (np.sin(2*np.pi*f0*(1+0.9*np.exp(-x*45))*x)*np.exp(-x*32)).astype(np.float32)
 def ding(sr):
     x = np.arange(int(.6*sr))/sr; return ((np.sin(2*np.pi*988*x)+0.5*np.sin(2*np.pi*1480*x))*np.exp(-x*6)*0.8).astype(np.float32)
+def ping(sr):
+    x = np.arange(int(1.4*sr))/sr; return (np.sin(2*np.pi*1180*x)*np.exp(-x*3.2)*0.7).astype(np.float32)
+def boom(sr):
+    x = np.arange(int(1.6*sr))/sr; return (np.sin(2*np.pi*(48+30*np.exp(-x*6))*x)*np.exp(-x*2.2)*1.3).astype(np.float32)
 def sfx_events(scenes):
     ev = []
     for i, sc in enumerate(scenes):
         t0 = sc["start"]
-        if i > 0: ev.append((t0-0.2, "whoosh", 0))
+        for off, kind in sc.get("sfx", []): ev.append((t0+off, kind, 0))
+        if i > 0 and not sc.get("sin_whoosh"): ev.append((t0-0.2, "whoosh", 0))
         e = sc.get("extra")
         if e == "diez": ev += [(t0+0.7+n*0.26, "pop", 520+n*55) for n in range(10)]
         elif e == "gancho": ev.append((t0+0.05, "pop", 800))
@@ -102,7 +107,7 @@ def sintetizar(dur, env, scenes, sr=24000):
     y = y/(np.max(np.abs(y))+1e-9)*0.6
     ev = np.interp(t, np.arange(len(env))/FPS, env); duck = 1-0.6*np.clip(ev*1.3, 0, 1); duck = np.convolve(duck, np.ones(int(.08*sr))/int(.08*sr), mode="same"); y *= duck.astype(np.float32)
     for (ts, kind, p) in sfx_events(scenes):
-        w = whoosh(sr) if kind == "whoosh" else ding(sr) if kind == "ding" else pop(sr, p)*0.9
+        w = whoosh(sr) if kind == "whoosh" else ding(sr) if kind == "ding" else ping(sr) if kind == "ping" else boom(sr) if kind == "boom" else pop(sr, p)*0.9
         i0 = max(0, int(ts*sr)); m = min(len(w), n-i0)
         if m > 0: y[i0:i0+m] += w[:m]
     return np.tanh(1.1*y).astype(np.float32), sr
@@ -221,7 +226,7 @@ async def main(spec_path, out):
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-shortest", out], stdin=subprocess.PIPE)
     async with async_playwright() as p:
         b = await p.chromium.launch(**({"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}), args=["--no-sandbox"])
-        pg = await b.new_page(viewport={"width": W, "height": H}); await pg.goto(Path(HERE, "plantilla.html").as_uri()); await pg.evaluate("s=>init(s)", scenes); await pg.evaluate("e=>initEnv(e)", env)
+        pg = await b.new_page(viewport={"width": W, "height": H}); await pg.goto(Path(HERE, f"plantilla{'_'+spec['plantilla'] if spec.get('plantilla') else ''}.html").as_uri()); await pg.evaluate("s=>init(s)", scenes); await pg.evaluate("e=>initEnv(e)", env)
         n = int(total*FPS)
         for f in range(n):
             await pg.evaluate("t=>setT(t)", f/FPS); ff.stdin.write(await pg.screenshot(type="png", omit_background=True))
