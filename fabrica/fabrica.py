@@ -81,7 +81,27 @@ def fal_imagen(prompt, estilo=""):
     except Exception as e: print("fal falló:", e)
     return None
 
-def resolver_medio(sc):
+def fal_video(img, prompt, dur):
+    """Anima una imagen con Wan 2.2 (image-to-video, 480p vertical). ~5 s por clip."""
+    key = os.environ.get("FAL_KEY")
+    if not key or not img or not prompt: return None
+    import base64
+    frames = max(49, min(97, int(dur*16)+8)); modelo = os.environ.get("FAL_MODELO_VIDEO", "fal-ai/wan/v2.2-a14b/image-to-video")
+    h = hashlib.md5((open(img, "rb").read().hex()[:4000]+prompt+modelo+str(frames)).encode()).hexdigest()
+    cache = os.path.join(MEDIOS, "cache"); os.makedirs(cache, exist_ok=True); out = os.path.join(cache, "vid_"+h+".mp4")
+    if os.path.exists(out): return out
+    try:
+        small = os.path.join(cache, "in_"+h+".jpg")
+        subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-i", img, "-vf", "scale=576:-2", small])
+        uri = "data:image/jpeg;base64,"+base64.b64encode(open(small, "rb").read()).decode()
+        body = json.dumps({"image_url": uri, "prompt": prompt, "resolution": "480p", "aspect_ratio": "9:16", "num_frames": frames, "frames_per_second": 16}).encode()
+        base = os.environ.get("FAL_BASE", "https://fal.run")
+        r = json.load(urllib.request.urlopen(urllib.request.Request(f"{base}/{modelo}", data=body, headers={"Authorization": "Key "+key, "Content-Type": "application/json"}), timeout=500))
+        urllib.request.urlretrieve(r["video"]["url"], out); return out
+    except Exception as e: print("video fal falló:", e)
+    return None
+
+def resolver_medio(sc, dur=5.0):
     m = sc.get("medio")
     if m:
         for p in (m, os.path.join(MEDIOS, m), os.path.join(HERE, m)):
@@ -89,6 +109,9 @@ def resolver_medio(sc):
         print("medio no encontrado:", m)
     if sc.get("imagen_ia"):
         r = fal_imagen(sc["imagen_ia"], SPEC_ESTILO)
+        if r and sc.get("animar"):
+            v = fal_video(r, sc["animar"], dur)
+            if v: return v
         if r: return r
     if sc.get("buscar"): return pexels(sc["buscar"])
     return None
@@ -100,7 +123,10 @@ def segmento(sc, med, dur, out):
         vf = f"scale=1296:2304:force_original_aspect_ratio=increase,crop=1296:2304,zoompan=z='1+0.15*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS}"
         cmd = base+["-i", med, "-vf", vf, "-frames:v", str(n)]
     elif med:
-        cmd = base+["-stream_loop", "-1", "-i", med, "-t", f"{dur:.3f}", "-an", "-vf", f"{cover},fps={FPS}"]
+        pp = med[:-4]+"_pp.mp4"
+        if not os.path.exists(pp):
+            subprocess.check_call(base+["-i", med, "-an", "-filter_complex", "[0:v]split[a][b];[b]reverse[r];[a][r]concat=n=2:v=1[o]", "-map", "[o]", "-c:v", "libx264", "-pix_fmt", "yuv420p", pp])
+        cmd = base+["-stream_loop", "-1", "-i", pp, "-t", f"{dur:.3f}", "-an", "-vf", f"{cover},fps={FPS}"]
     else:
         cmd = base+["-f", "lavfi", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-t", f"{dur:.3f}"]
     subprocess.check_call(cmd+["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", out])
@@ -117,8 +143,10 @@ async def main(spec_path, out):
         scenes.append({**sc, "start": t0, "end": t0+d, "tiene_medio": False}); t0 += d
     total = t0; sf.write(f"{work}/voz.wav", np.concatenate(audio), SR); mus, ms = musica(total+1); sf.write(f"{work}/mus.wav", mus, ms)
     segs = []
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=5) as ex: meds = list(ex.map(lambda sc: resolver_medio(sc, sc["end"]-sc["start"]), scenes))
     for i, sc in enumerate(scenes):
-        med = resolver_medio(sc); sc["tiene_medio"] = bool(med); print(f"escena {i+1}: {'medio ' + os.path.basename(med) if med else 'sin medio (fondo animado)'}")
+        med = meds[i]; sc["tiene_medio"] = bool(med); print(f"escena {i+1}: {'medio ' + os.path.basename(med) if med else 'sin medio (fondo animado)'}")
         p = f"{work}/seg{i}.mp4"; segmento(sc, med, sc["end"]-sc["start"], p); segs.append(p)
     open(f"{work}/lista.txt", "w").write("".join(f"file '{Path(s).as_posix()}'\n" for s in segs))
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{work}/lista.txt", "-c", "copy", f"{work}/bg.mp4"])

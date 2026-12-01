@@ -1,12 +1,42 @@
 {
   "titulo": "Antes de gastar un euro en tu idea, haz esto",
   "voz": "es-ES",
-  "estilo": "cinematic photo, moody warm lighting, shallow depth of field, vertical composition, no text, no logos",
+  "estilo": "cinematic photo, moody warm lighting, shallow depth of field, vertical composition, plain unbranded objects, plain walls with no signs, no text, no writing, no logos",
   "escenas": [
-    {"voz": "Antes de gastar un euro en tu idea de negocio, haz esto.", "titulo": "ANTES DE\nGASTAR", "color": 265, "imagen_ia": "a young entrepreneur at a desk at night looking at a laptop, thinking, city lights in the window"},
-    {"voz": "Habla con diez personas que tengan el problema. No les vendas nada: pregunta cómo lo resuelven hoy.", "titulo": "HABLA CON\n10 PERSONAS", "color": 12, "imagen_ia": "two people having a coffee conversation at a cafe table, one listening attentively and taking notes"},
-    {"voz": "Si todas lo resuelven con una hoja de cálculo y les da igual, tu idea no duele lo suficiente.", "titulo": "¿LES DA\nIGUAL?", "color": 38, "imagen_ia": "a person shrugging indifferently in front of a spreadsheet on a computer screen in an office"},
-    {"voz": "Pero si alguien te pregunta cuándo puede comprarlo, ahí tienes un cliente, no un curioso.", "titulo": "AHÍ ESTÁ\nTU CLIENTE", "color": 160, "imagen_ia": "a smiling customer shaking hands with a small business owner in a bright workshop"},
-    {"voz": "Guarda este vídeo y esta semana ve a por esas diez conversaciones.", "titulo": "HAZLO\nESTA SEMANA", "color": 200, "imagen_ia": "a person walking confidently along a sunrise city street with a notebook in hand"}
+    {
+      "voz": "Antes de gastar un euro en tu idea de negocio, haz esto.",
+      "titulo": "ANTES DE\nGASTAR",
+      "color": 265,
+      "imagen_ia": "a young entrepreneur at a wooden desk at night looking thoughtfully at a generic unbranded laptop, city lights blurred in the window",
+      "animar": "the man looks at the laptop, then turns his head toward the window thoughtfully, slow natural movement"
+    },
+    {
+      "voz": "Habla con diez personas que tengan el problema. No les vendas nada: pregunta cómo lo resuelven hoy.",
+      "titulo": "HABLA CON\n10 PERSONAS",
+      "color": 12,
+      "imagen_ia": "two people having a coffee conversation at a simple cafe table with plain walls, one listening and taking notes in a paper notebook",
+      "animar": "the woman nods while listening and writes a note, the man gestures while talking, natural movement"
+    },
+    {
+      "voz": "Si todas lo resuelven con una hoja de cálculo y les da igual, tu idea no duele lo suficiente.",
+      "titulo": "¿LES DA\nIGUAL?",
+      "color": 38,
+      "imagen_ia": "a person at a desk looking bored at a laptop screen showing a simple plain grid spreadsheet, hand on chin, office with plain walls",
+      "animar": "the man shrugs slightly with an indifferent expression, natural subtle movement"
+    },
+    {
+      "voz": "Pero si alguien te pregunta cuándo puede comprarlo, ahí tienes un cliente, no un curioso.",
+      "titulo": "AHÍ ESTÁ\nTU CLIENTE",
+      "color": 160,
+      "imagen_ia": "a smiling customer shaking hands with a small business owner in a bright workshop with plain walls",
+      "animar": "the two men shake hands and smile warmly, natural movement"
+    },
+    {
+      "voz": "Guarda este vídeo y esta semana ve a por esas diez conversaciones.",
+      "titulo": "HAZLO\nESTA SEMANA",
+      "color": 200,
+      "imagen_ia": "a person walking confidently along a sunrise city street holding a paper notebook",
+      "animar": "the man walks forward confidently along the street, camera follows smoothly, people moving in the background"
+    }
   ]
 }
