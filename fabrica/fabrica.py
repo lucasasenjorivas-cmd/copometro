@@ -141,7 +141,10 @@ async def main(spec_path, out):
         a, sr = voz.decir(sc["voz"], spec.get("velocidad", 1.0)); a = resample(a, sr, SR)
         a = np.concatenate([a, np.zeros(int(.4*SR), dtype=np.float32)]); audio.append(a); d = len(a)/SR
         scenes.append({**sc, "start": t0, "end": t0+d, "tiene_medio": False}); t0 += d
-    total = t0; sf.write(f"{work}/voz.wav", np.concatenate(audio), SR); mus, ms = musica(total+1); sf.write(f"{work}/mus.wav", mus, ms)
+    total = t0; vz = np.concatenate(audio); sf.write(f"{work}/voz.wav", vz, SR)
+    nf = int(total*FPS)+2; w = int(SR/FPS); rms = np.array([np.sqrt(np.mean(vz[max(0,i*w-w//2):i*w+w//2]**2)+1e-12) if i*w < len(vz) else 0 for i in range(nf)])
+    rms = rms/(np.percentile(rms, 95)+1e-9); env = np.clip(rms, 0, 1); env = [float(x) for x in np.convolve(env, [0.25, 0.5, 0.25], mode="same")]
+    mus, ms = musica(total+1); sf.write(f"{work}/mus.wav", mus, ms)
     segs = []
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=5) as ex: meds = list(ex.map(lambda sc: resolver_medio(sc, sc["end"]-sc["start"]), scenes))
@@ -157,7 +160,7 @@ async def main(spec_path, out):
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-shortest", out], stdin=subprocess.PIPE)
     async with async_playwright() as p:
         b = await p.chromium.launch(**({"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}), args=["--no-sandbox"])
-        pg = await b.new_page(viewport={"width": W, "height": H}); await pg.goto(Path(HERE, "plantilla.html").as_uri()); await pg.evaluate("s=>init(s)", scenes)
+        pg = await b.new_page(viewport={"width": W, "height": H}); await pg.goto(Path(HERE, "plantilla.html").as_uri()); await pg.evaluate("s=>init(s)", scenes); await pg.evaluate("e=>initEnv(e)", env)
         n = int(total*FPS)
         for f in range(n):
             await pg.evaluate("t=>setT(t)", f/FPS); ff.stdin.write(await pg.screenshot(type="png", omit_background=True))
