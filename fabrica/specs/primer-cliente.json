@@ -1,0 +1,12 @@
+{
+  "titulo": "Antes de gastar un euro en tu idea, haz esto",
+  "voz": "es-ES",
+  "estilo": "cinematic photo, moody warm lighting, shallow depth of field, vertical composition, no text, no logos",
+  "escenas": [
+    {"voz": "Antes de gastar un euro en tu idea de negocio, haz esto.", "titulo": "ANTES DE\nGASTAR", "color": 265, "imagen_ia": "a young entrepreneur at a desk at night looking at a laptop, thinking, city lights in the window"},
+    {"voz": "Habla con diez personas que tengan el problema. No les vendas nada: pregunta cómo lo resuelven hoy.", "titulo": "HABLA CON\n10 PERSONAS", "color": 12, "imagen_ia": "two people having a coffee conversation at a cafe table, one listening attentively and taking notes"},
+    {"voz": "Si todas lo resuelven con una hoja de cálculo y les da igual, tu idea no duele lo suficiente.", "titulo": "¿LES DA\nIGUAL?", "color": 38, "imagen_ia": "a person shrugging indifferently in front of a spreadsheet on a computer screen in an office"},
+    {"voz": "Pero si alguien te pregunta cuándo puede comprarlo, ahí tienes un cliente, no un curioso.", "titulo": "AHÍ ESTÁ\nTU CLIENTE", "color": 160, "imagen_ia": "a smiling customer shaking hands with a small business owner in a bright workshop"},
+    {"voz": "Guarda este vídeo y esta semana ve a por esas diez conversaciones.", "titulo": "HAZLO\nESTA SEMANA", "color": 200, "imagen_ia": "a person walking confidently along a sunrise city street with a notebook in hand"}
+  ]
+}
