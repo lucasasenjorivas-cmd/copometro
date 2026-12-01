@@ -1,0 +1,35 @@
+{
+ "titulo": "Why Elevators Don't Plummet When Cables Snap",
+ "voz": "eleven:George",
+ "velocidad": 1.05,
+ "plantilla": "diorama",
+ "estilo": "soft pastel colors, cute 3D low-poly isometric diorama, clay-like miniature, tilt-shift, warm soft lighting, rounded shapes, vertical composition, no text, no writing, no logos, no real people",
+ "escenas": [
+  {
+   "voz": "Why didn't this man fall?",
+   "imagen_ia": "a man in 19th-century clothing standing on an open wooden platform raised high above a crowd inside a huge glass-and-iron exhibition hall, seen from below",
+   "animar": "slow gentle camera push in, tiny crowd murmuring, subtle motion"
+  },
+  {
+   "voz": "New York, eighteen fifty-four. A crowd stares up inside the Crystal Palace.",
+   "imagen_ia": "wide interior of a vast 19th-century glass and iron exhibition hall filled with tiny generic people in top hats looking upward"
+  },
+  {
+   "voz": "One rope holds his platform. Then he orders it cut.",
+   "imagen_ia": "close view of a thick rope stretched taut above a wooden hoisting platform, a figure in 19th-century clothing beside the rope"
+  },
+  {
+   "voz": "Nobody expects what happens next. The platform drops only a few inches, then stops dead.",
+   "imagen_ia": "a wooden platform with a man on it dropping a few inches and stopping inside a tall open wooden frame, the cut rope falling loose, startled tiny crowd below",
+   "animar": "the platform jolts slightly then holds still, tiny crowd gasps, subtle motion"
+  },
+  {
+   "voz": "The man is Elisha Otis, and his invention is why you trust elevators today.",
+   "imagen_ia": "a confident 19th-century gentleman in a dark coat and top hat on a small wooden platform facing a tiny crowd, generic figure, plain stainless steel elevator doors behind him with no signs and no lettering"
+  },
+  {
+   "voz": "Here's the trick. A spring is held back only while the rope pulls tight. When the rope goes slack, the spring snaps outward and locks into notched rails. That's why that man didn't fall.",
+   "imagen_ia": "cutaway miniature of a wooden elevator platform inside a shaft: a flat spring releasing outward so its ends lock into saw-toothed notched wooden rails on both sides, with a slack rope above"
+  }
+ ]
+}

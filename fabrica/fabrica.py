@@ -181,7 +181,9 @@ def segmento(sc, med, dur, out, desenfocar=False):
     n = int(dur*FPS)+1; base = ["ffmpeg", "-y", "-loglevel", "error"]
     cover = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
     if med and med.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
-        vf = f"scale=1296:2304:force_original_aspect_ratio=increase,crop=1296:2304,zoompan=z='1+0.15*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)':d={n}:s={W}x{H}:fps={FPS}"
+        kb = sc.get("_i", 0) % 3
+        zx = {0: "z='1+0.15*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'", 1: "z='1.15-0.15*on/{n}':x='iw/2-(iw/zoom/2)':y='ih/2-(ih/zoom/2)'", 2: "z='1.12':x='(iw-iw/zoom)*on/{n}':y='ih/2-(ih/zoom/2)'"}[kb].format(n=n)
+        vf = f"scale=1296:2304:force_original_aspect_ratio=increase,crop=1296:2304,zoompan={zx}:d={n}:s={W}x{H}:fps={FPS}"
         cmd = base+["-i", med, "-vf", vf, "-frames:v", str(n)]
     elif med:
         pp = med[:-4]+"_pp.mp4"
@@ -215,7 +217,7 @@ async def main(spec_path, out):
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=5) as ex: meds = list(ex.map(lambda sc: resolver_medio(sc, sc["end"]-sc["start"]), scenes))
     for i, sc in enumerate(scenes):
-        med = meds[i]; sc["tiene_medio"] = bool(med); print(f"escena {i+1}: {'medio ' + os.path.basename(med) if med else 'sin medio (fondo animado)'}")
+        med = meds[i]; sc['_i'] = i; sc["tiene_medio"] = bool(med); print(f"escena {i+1}: {'medio ' + os.path.basename(med) if med else 'sin medio (fondo animado)'}")
         p = f"{work}/seg{i}.mp4"; segmento(sc, med, sc["end"]-sc["start"], p, bool(sc.get("pose"))); segs.append(p)
     open(f"{work}/lista.txt", "w").write("".join(f"file '{Path(s).as_posix()}'\n" for s in segs))
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{work}/lista.txt", "-c", "copy", f"{work}/bg.mp4"])
