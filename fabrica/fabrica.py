@@ -225,7 +225,8 @@ async def main(spec_path, out):
         "-filter_complex", "[0:v][1:v]overlay=shortest=1,format=yuv420p[v];[3:a]volume=0.22[m];[2:a][m]amix=inputs=2:duration=first:normalize=0,loudnorm=I=-14[a]",
         "-map", "[v]", "-map", "[a]", "-c:v", "libx264", "-preset", "fast", "-crf", "20", "-c:a", "aac", "-b:a", "160k", "-shortest", out], stdin=subprocess.PIPE)
     async with async_playwright() as p:
-        b = await p.chromium.launch(**({"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}), args=["--no-sandbox"])
+        args = ["--no-sandbox"] + (["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshader", "--ignore-gpu-blocklist"] if spec.get("webgl") and not os.environ.get("FABRICA_GPU") else [])
+        b = await p.chromium.launch(**({"executable_path": os.environ["CHROMIUM_PATH"]} if os.environ.get("CHROMIUM_PATH") else {}), args=args)
         pg = await b.new_page(viewport={"width": W, "height": H}); await pg.goto(Path(HERE, f"plantilla{'_'+spec['plantilla'] if spec.get('plantilla') else ''}.html").as_uri()); await pg.evaluate("s=>init(s)", scenes); await pg.evaluate("e=>initEnv(e)", env)
         n = int(total*FPS)
         for f in range(n):
