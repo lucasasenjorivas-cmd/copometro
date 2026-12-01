@@ -12,3 +12,10 @@ Tema -> guion (Claude) -> voz (España o latina, gratis) -> clips/imágenes por 
 
 ## Usar
 En Claude Code, en esta carpeta: `/short <tu tema>` -> `fabrica/salida/<tema>.mp4`
+
+## Estudio de Shorts (panel web, recomendado)
+Todo desde un formulario: tema -> investigación con fuentes -> guion -> voz -> imágenes/animación -> subtítulos y música -> mp4 + título, descripción y hashtags.
+1. Requisitos: los de arriba, más Claude Code instalado (comando `claude`) y la variable `FAL_KEY`.
+2. Arranca el panel: `python fabrica/estudio/servidor.py` (se abre en http://127.0.0.1:8765, solo accesible desde tu PC).
+3. Pestañas: **Crear**, **Biblioteca** (todos tus vídeos con textos para copiar) y **Resultados** (apunta los números de YouTube Studio y compara qué formato, gancho o nicho rinde mejor).
+El panel lanza `claude -p` con `.claude/commands/short.md` y permisos limitados a Bash, Read, Write, Edit, Glob, Grep, WebSearch y WebFetch.
