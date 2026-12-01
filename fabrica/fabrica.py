@@ -5,7 +5,7 @@ import json, sys, os, subprocess, asyncio, hashlib, shutil, tarfile, urllib.requ
 import numpy as np, soundfile as sf
 
 HERE = os.path.dirname(os.path.abspath(__file__)); MODEL = os.environ.get("KOKORO_DIR", os.path.join(HERE, "modelos"))
-MEDIOS = os.path.join(HERE, "medios"); FPS = 30; W, H = 1080, 1920
+MEDIOS = os.path.join(HERE, "medios"); SPEC_ESTILO = ""; FPS = 30; W, H = 1080, 1920
 
 # ---------- VOZ ----------
 class VozES:  # Piper es_ES davefx (acento de España)
@@ -67,12 +67,29 @@ def pexels(consulta):
     except Exception as e: print("pexels falló:", consulta, e)
     return None
 
+def fal_imagen(prompt, estilo=""):
+    key = os.environ.get("FAL_KEY")
+    if not key or not prompt: return None
+    full = (prompt+". "+estilo).strip(); cache = os.path.join(MEDIOS, "cache"); os.makedirs(cache, exist_ok=True)
+    out = os.path.join(cache, "fal_"+hashlib.md5(full.encode()).hexdigest()+".jpg")
+    if os.path.exists(out): return out
+    try:
+        body = json.dumps({"prompt": full, "image_size": {"width": 864, "height": 1536}, "num_images": 1, "enable_safety_checker": True}).encode()
+        base = os.environ.get("FAL_BASE", "https://fal.run"); modelo = os.environ.get("FAL_MODELO", "fal-ai/flux/schnell")
+        r = json.load(urllib.request.urlopen(urllib.request.Request(f"{base}/{modelo}", data=body, headers={"Authorization": "Key "+key, "Content-Type": "application/json"}), timeout=120))
+        urllib.request.urlretrieve(r["images"][0]["url"], out); return out
+    except Exception as e: print("fal falló:", e)
+    return None
+
 def resolver_medio(sc):
     m = sc.get("medio")
     if m:
         for p in (m, os.path.join(MEDIOS, m), os.path.join(HERE, m)):
             if os.path.exists(p): return p
         print("medio no encontrado:", m)
+    if sc.get("imagen_ia"):
+        r = fal_imagen(sc["imagen_ia"], SPEC_ESTILO)
+        if r: return r
     if sc.get("buscar"): return pexels(sc["buscar"])
     return None
 
@@ -91,7 +108,8 @@ def segmento(sc, med, dur, out):
 # ---------- RENDER ----------
 async def main(spec_path, out):
     from playwright.async_api import async_playwright
-    spec = json.load(open(spec_path)); work = os.path.join(os.path.dirname(os.path.abspath(out)), "_work"); os.makedirs(work, exist_ok=True)
+    global SPEC_ESTILO
+    spec = json.load(open(spec_path)); SPEC_ESTILO = spec.get("estilo", ""); work = os.path.join(os.path.dirname(os.path.abspath(out)), "_work"); os.makedirs(work, exist_ok=True)
     voz = motor_voz(spec.get("voz", "es-ES")); SR = 24000; audio, scenes, t0 = [], [], 0.0
     for sc in spec["escenas"]:
         a, sr = voz.decir(sc["voz"], spec.get("velocidad", 1.0)); a = resample(a, sr, SR)
