@@ -2,3 +2,6 @@ kokoro-onnx
 soundfile
 numpy
 playwright
+onnxruntime
+espeakng-loader
+phonemizer-fork
