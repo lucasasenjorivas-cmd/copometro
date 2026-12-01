@@ -32,24 +32,80 @@ class VozKokoro:  # acento latino
     def decir(s, txt, vel=1.0):
         a, sr = s.k.create(txt, voice=s.voz, speed=vel, lang="es"); return a, sr
 
+class VozEleven:  # ElevenLabs multilingual v2 vía fal (voz natural)
+    def __init__(s, nombre): s.n = nombre
+    def decir(s, txt, vel=1.0):
+        key = os.environ.get("FAL_KEY"); cache = os.path.join(MEDIOS, "cache"); os.makedirs(cache, exist_ok=True)
+        mp3 = os.path.join(cache, "voz_"+hashlib.md5((s.n+txt+str(vel)).encode()).hexdigest()+".mp3")
+        if not os.path.exists(mp3):
+            if not key: raise RuntimeError("Falta FAL_KEY para la voz ElevenLabs")
+            body = json.dumps({"text": txt, "voice": s.n, "stability": 0.45, "similarity_boost": 0.8, "style": 0.25, "speed": min(1.2, max(0.7, vel)), "language_code": "es"}).encode()
+            base = os.environ.get("FAL_BASE", "https://fal.run")
+            for intento in range(4):
+                try:
+                    r = json.load(urllib.request.urlopen(urllib.request.Request(f"{base}/fal-ai/elevenlabs/tts/multilingual-v2", data=body, headers={"Authorization": "Key "+key, "Content-Type": "application/json"}), timeout=120))
+                    urllib.request.urlretrieve(r["audio"]["url"], mp3); break
+                except Exception as e:
+                    print("voz: reintento", intento+1, e); import time; time.sleep(3*(intento+1))
+                    if intento == 3: raise
+        raw = subprocess.check_output(["ffmpeg", "-loglevel", "error", "-i", mp3, "-f", "f32le", "-ar", "24000", "-ac", "1", "-"])
+        a = np.frombuffer(raw, dtype=np.float32).copy(); idx = np.where(np.abs(a) > 0.01)[0]
+        if len(idx): a = a[max(0, idx[0]-1500): idx[-1]+2500]
+        return a, 24000
+
 def motor_voz(nombre):
+    if nombre.startswith("eleven:"): return VozEleven(nombre.split(":", 1)[1])
     return VozKokoro(nombre) if nombre.startswith(("ef_", "em_")) else VozES()
 
 def resample(a, sr, to):
     if sr == to: return a
     n = int(len(a)*to/sr); return np.interp(np.linspace(0, len(a)-1, n), np.arange(len(a)), a).astype(np.float32)
 
-# ---------- MÚSICA ----------
-def musica(dur, sr=24000):
-    t = np.arange(int(dur*sr))/sr; ac = [(110,138.6,164.8),(87.3,110,130.8),(98,123.5,146.8),(110,138.6,164.8)]; y = np.zeros_like(t); L = dur/len(ac)
-    for i, f in enumerate(ac):
-        m = ((t >= i*L) & (t < (i+1)*L if i < len(ac)-1 else t >= i*L)).astype(float); env = np.minimum(1, (t % L)/1.5)
-        for k in f: y += m*env*(np.sin(2*np.pi*k*t)+0.3*np.sin(2*np.pi*2*k*t))*0.12
-    kick = np.zeros_like(t)
-    for b in np.arange(0, dur, 60/84):
-        i0 = int(b*sr); n = min(int(.25*sr), len(t)-i0)
-        if n > 0: x = np.arange(n)/sr; kick[i0:i0+n] += np.sin(2*np.pi*(55+90*np.exp(-x*30))*x)*np.exp(-x*14)*0.3
-    y = y+kick; return (y/np.max(np.abs(y))*0.6).astype(np.float32), sr
+# ---------- MÚSICA Y SFX ----------
+def whoosh(sr, dur=0.38):
+    m = int(dur*sr); rng = np.random.default_rng(3); x = rng.standard_normal(m).astype(np.float32); y = np.zeros(m, dtype=np.float32); p = 0.0
+    for i in range(m):
+        u = i/m; al = 0.02+0.38*np.sin(np.pi*u)**1.5; p += al*(x[i]-p); y[i] = p
+    return y*np.sin(np.pi*np.arange(m)/m)**2*3.2
+def pop(sr, f0=700, dur=0.14):
+    x = np.arange(int(dur*sr))/sr; return (np.sin(2*np.pi*f0*(1+0.9*np.exp(-x*45))*x)*np.exp(-x*32)).astype(np.float32)
+def ding(sr):
+    x = np.arange(int(.6*sr))/sr; return ((np.sin(2*np.pi*988*x)+0.5*np.sin(2*np.pi*1480*x))*np.exp(-x*6)*0.8).astype(np.float32)
+def sfx_events(scenes):
+    ev = []
+    for i, sc in enumerate(scenes):
+        t0 = sc["start"]
+        if i > 0: ev.append((t0-0.2, "whoosh", 0))
+        e = sc.get("extra")
+        if e == "diez": ev += [(t0+0.7+n*0.26, "pop", 520+n*55) for n in range(10)]
+        elif e == "gancho": ev.append((t0+0.05, "pop", 800))
+        elif e == "hoja": ev += [(t0+1+k*0.5, "pop", 380) for k in range(3)]
+        elif e == "cliente": ev += [(t0+0.25, "pop", 640), (t0+0.75, "pop", 760), (t0+2.25, "ding", 0)]
+        elif e == "guardar": ev += [(t0+0.05, "pop", 700), (t0+0.2, "pop", 900)]
+    return ev
+def sintetizar(dur, env, scenes, sr=24000):
+    n = int(dur*sr); t = np.arange(n)/sr; beat = 60/84; bar = beat*4; y = np.zeros(n, dtype=np.float32)
+    prog = [(220.0, 261.6, 329.6), (174.6, 220.0, 261.6), (130.8, 164.8, 196.0), (196.0, 246.9, 293.7)]
+    for bi in range(int(dur/bar)+2):
+        a = int(bi*bar*sr); b = min(n, int((bi+1)*bar*sr))
+        if a >= n: break
+        ch = prog[bi % 4]; tt = t[a:b]-bi*bar; ev_ = np.minimum(1, tt/0.6)*np.minimum(1, (bar-tt)/0.5)
+        for f in ch: y[a:b] += ((0.07*np.sin(2*np.pi*f*0.5*tt)+0.05*np.sin(2*np.pi*f*tt+0.3*np.sin(2*np.pi*0.2*tt)))*ev_).astype(np.float32)
+        for j in range(8):
+            i0 = int((bi*bar+j*beat/2)*sr)
+            if i0 >= n: break
+            m = min(int(.5*sr), n-i0); x = np.arange(m)/sr; y[i0:i0+m] += (0.09*np.sin(2*np.pi*ch[j % 3]*2*x)*np.exp(-x*7)).astype(np.float32)
+        for j in range(4):
+            i0 = int((bi*bar+j*beat+beat/2)*sr)
+            if i0 >= n: break
+            m = min(int(.04*sr), n-i0); y[i0:i0+m] += (np.random.default_rng(j).standard_normal(m)*0.012*np.exp(-np.arange(m)/sr*90)).astype(np.float32)
+    y = y/(np.max(np.abs(y))+1e-9)*0.6
+    ev = np.interp(t, np.arange(len(env))/FPS, env); duck = 1-0.6*np.clip(ev*1.3, 0, 1); duck = np.convolve(duck, np.ones(int(.08*sr))/int(.08*sr), mode="same"); y *= duck.astype(np.float32)
+    for (ts, kind, p) in sfx_events(scenes):
+        w = whoosh(sr) if kind == "whoosh" else ding(sr) if kind == "ding" else pop(sr, p)*0.9
+        i0 = max(0, int(ts*sr)); m = min(len(w), n-i0)
+        if m > 0: y[i0:i0+m] += w[:m]
+    return np.tanh(1.1*y).astype(np.float32), sr
 
 # ---------- MEDIOS ----------
 def pexels(consulta):
@@ -116,7 +172,7 @@ def resolver_medio(sc, dur=5.0):
     if sc.get("buscar"): return pexels(sc["buscar"])
     return None
 
-def segmento(sc, med, dur, out):
+def segmento(sc, med, dur, out, desenfocar=False):
     n = int(dur*FPS)+1; base = ["ffmpeg", "-y", "-loglevel", "error"]
     cover = f"scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H}"
     if med and med.lower().endswith((".png", ".jpg", ".jpeg", ".webp")):
@@ -129,6 +185,8 @@ def segmento(sc, med, dur, out):
         cmd = base+["-stream_loop", "-1", "-i", pp, "-t", f"{dur:.3f}", "-an", "-vf", f"{cover},fps={FPS}"]
     else:
         cmd = base+["-f", "lavfi", "-i", f"color=c=black:s={W}x{H}:r={FPS}", "-t", f"{dur:.3f}"]
+    if desenfocar and med:
+        i = cmd.index("-vf"); cmd[i+1] += ",gblur=sigma=2.2"
     subprocess.check_call(cmd+["-c:v", "libx264", "-preset", "veryfast", "-crf", "20", "-pix_fmt", "yuv420p", out])
 
 # ---------- RENDER ----------
@@ -144,13 +202,16 @@ async def main(spec_path, out):
     total = t0; vz = np.concatenate(audio); sf.write(f"{work}/voz.wav", vz, SR)
     nf = int(total*FPS)+2; w = int(SR/FPS); rms = np.array([np.sqrt(np.mean(vz[max(0,i*w-w//2):i*w+w//2]**2)+1e-12) if i*w < len(vz) else 0 for i in range(nf)])
     rms = rms/(np.percentile(rms, 95)+1e-9); env = np.clip(rms, 0, 1); env = [float(x) for x in np.convolve(env, [0.25, 0.5, 0.25], mode="same")]
-    mus, ms = musica(total+1); sf.write(f"{work}/mus.wav", mus, ms)
+    for sc in scenes:
+        f0, f1 = int(sc["start"]*FPS), min(len(env)-1, int(sc["end"]*FPS)); v = [f for f in range(f0, f1+1) if env[f] > 0.1]
+        if v: sc["hab_ini"] = max(sc["start"], v[0]/FPS-0.03); sc["hab_fin"] = min(sc["end"], v[-1]/FPS+0.08)
+    mus, ms = sintetizar(total+1, env, scenes); sf.write(f"{work}/mus.wav", mus, ms)
     segs = []
     from concurrent.futures import ThreadPoolExecutor
     with ThreadPoolExecutor(max_workers=5) as ex: meds = list(ex.map(lambda sc: resolver_medio(sc, sc["end"]-sc["start"]), scenes))
     for i, sc in enumerate(scenes):
         med = meds[i]; sc["tiene_medio"] = bool(med); print(f"escena {i+1}: {'medio ' + os.path.basename(med) if med else 'sin medio (fondo animado)'}")
-        p = f"{work}/seg{i}.mp4"; segmento(sc, med, sc["end"]-sc["start"], p); segs.append(p)
+        p = f"{work}/seg{i}.mp4"; segmento(sc, med, sc["end"]-sc["start"], p, bool(sc.get("pose"))); segs.append(p)
     open(f"{work}/lista.txt", "w").write("".join(f"file '{Path(s).as_posix()}'\n" for s in segs))
     subprocess.check_call(["ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", f"{work}/lista.txt", "-c", "copy", f"{work}/bg.mp4"])
     print(f"duración: {total:.1f}s")
