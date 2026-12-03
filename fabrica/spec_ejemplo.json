@@ -1,0 +1,11 @@
+{
+  "titulo": "3 errores que matan tu primer negocio con IA",
+  "voz": "ef_dora",
+  "escenas": [
+    {"voz": "Si vas a montar un negocio con inteligencia artificial, estos tres errores te van a costar meses.", "titulo": "3 ERRORES\nCON IA", "color": 265},
+    {"voz": "Uno. Empezar por la herramienta y no por el cliente. Si nadie paga por el problema, la mejor IA del mundo no te salva.", "titulo": "1. EMPEZAR\nPOR LA HERRAMIENTA", "color": 12},
+    {"voz": "Dos. Producir mucho contenido igual. Publicar cien vídeos idénticos no es una estrategia, es ruido que las plataformas penalizan.", "titulo": "2. PRODUCIR\nRUIDO", "color": 38},
+    {"voz": "Tres. No medir nada. Sin datos de retención y de ventas, solo estás adivinando con más velocidad.", "titulo": "3. NO MEDIR\nNADA", "color": 160},
+    {"voz": "Valida primero una idea, publica, mira los números, y solo entonces automatiza. Sígueme para más.", "titulo": "VALIDA.\nMIDE.\nESCALA.", "color": 200}
+  ]
+}

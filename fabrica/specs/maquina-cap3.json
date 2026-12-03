@@ -1,0 +1,40 @@
+{
+ "chapter": 3,
+ "dur": 16,
+ "kicker": "MARBLE MUSIC MACHINE · PART 3",
+ "hook": "Now the marbles need a way down",
+ "neu": "New: the marble ramp",
+ "end": "What should we add next?",
+ "cam": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 2.5,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 4.6,
+   "x": -1,
+   "y": 2,
+   "d": 56
+  },
+  {
+   "t": 13,
+   "x": -1,
+   "y": 2,
+   "d": 56
+  },
+  {
+   "t": 14.4,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  }
+ ]
+}

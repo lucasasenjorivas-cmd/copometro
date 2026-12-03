@@ -1,0 +1,52 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}
+html,body{background:transparent}body{width:1080px;height:1920px;overflow:hidden;font-family:'Inter','Arial Black','Impact',sans-serif}
+#bg{position:absolute;inset:-500px}
+.o{position:absolute;border-radius:50%;opacity:.18;background:#fff;filter:blur(2px)}
+#c{position:absolute;left:50px;right:50px;top:400px;text-align:center;color:#fff}
+.l{-webkit-text-stroke:16px #1a1428;paint-order:stroke fill;font-size:112px;font-weight:900;line-height:1.04;letter-spacing:-3px;text-transform:uppercase;text-shadow:0 6px 0 rgba(0,0,0,.28),0 10px 36px rgba(0,0,0,.45)}
+.l.acc{color:#ffd23f}
+.w{display:inline-block;margin:0 12px}
+#cap{position:absolute;left:40px;right:40px;bottom:300px;text-align:center;font-weight:900;font-size:84px;line-height:1.12;letter-spacing:-1px;color:#fff;text-transform:uppercase}
+#cap span{display:inline-block;margin:0 9px;-webkit-text-stroke:14px #14101f;paint-order:stroke fill;text-shadow:0 8px 0 rgba(0,0,0,.35)}
+#wipe{position:absolute;top:-10%;left:-30%;width:160%;height:120%;transform:translateX(-120%) skewX(-14deg);pointer-events:none}
+#bar{position:absolute;left:0;bottom:0;height:12px;background:linear-gradient(90deg,#ffd23f,#ff6a4d);}
+</style>
+<div id="shade" style="position:absolute;inset:0"></div><div id="bg"></div><div id="fx"></div><div id="c"></div><div id="cap"></div><div id="wipe"></div><div id="bar"></div>
+<script>
+let S=[],total=0;
+function init(scenes){S=scenes;total=scenes[scenes.length-1].end;
+ // tiempos de palabra: reparto por nº de letras dentro de la parte hablada de cada escena
+ S.forEach(s=>{const ws=s.voz.split(/\s+/),a=s.hab_ini??s.start,b=s.hab_fin??(s.end-.3);
+  const wt=ws.map(w=>w.length+2+(/[,.:;?!]$/.test(w)?3:0)),tot=wt.reduce((x,y)=>x+y,0);let acc=0;
+  s.pal=ws.map((w,i)=>{const o={w:w,t0:a+(b-a)*acc/tot,t1:a+(b-a)*(acc+wt[i])/tot};acc+=wt[i];return o})})}
+const clamp=x=>Math.min(1,Math.max(0,x));
+const ease=x=>1-Math.pow(1-clamp(x),3);
+const back=x=>{x=clamp(x);const c=1.9;return 1+(c+1)*Math.pow(x-1,3)+c*Math.pow(x-1,2)};
+function setT(t){
+ let i=S.findIndex(s=>t<s.end);if(i<0)i=S.length-1;const s=S[i],p=(t-s.start)/(s.end-s.start);
+ const h=s.color,bg=document.getElementById('bg');
+ if(s.tiene_medio){bg.style.display='none';document.getElementById('fx').style.display='none';document.getElementById('shade').style.background='radial-gradient(ellipse at 50% 55%,rgba(0,0,0,0) 35%,rgba(0,0,0,.45) 100%),linear-gradient(rgba(0,0,0,.38),rgba(0,0,0,0) 30%,rgba(0,0,0,0) 62%,rgba(0,0,0,.6))'}else{bg.style.display='block';document.getElementById('fx').style.display='block';document.getElementById('shade').style.background='none'}
+ bg.style.background=`radial-gradient(circle at ${30+40*Math.sin(t*.6)}% ${30+30*Math.cos(t*.5)}%,hsl(${h},85%,55%),hsl(${h+40},70%,22%) 60%,hsl(${h+80},60%,10%))`;
+ bg.style.transform=`scale(${1.05+0.06*p}) rotate(${Math.sin(t*.3)*3}deg)`;
+ let fx='';for(let k=0;k<9;k++){const sz=90+((k*83)%240),x=((k*337)%1080)+60*Math.sin(t*.7+k),y=((k*571)%1920)-((t*(40+k*11))%2200)+2000,r=k%3==0?'12%':'50%';fx+=`<div class="o" style="width:${sz}px;height:${sz}px;left:${x}px;top:${y%2300-200}px;border-radius:${r};transform:rotate(${t*30*(k%2?1:-1)}deg)"></div>`}document.getElementById('fx').innerHTML=fx;
+ // título: palabra a palabra con rebote; última línea en acento
+ const lines=s.titulo.split('\n');let n=0,html='';
+ lines.forEach((L,li)=>{html+=`<div class="l${li===lines.length-1&&lines.length>1?' acc':''}">`;L.split(' ').forEach(w=>{const a=back(((t-s.start)-0.08-n*0.16)/0.4);n++;
+  html+=`<span class="w" style="opacity:${clamp(a*1.6)};transform:translateY(${(1-a)*70}px) scale(${0.6+0.4*a}) rotate(${(1-a)*-4}deg)">${w}</span>`});html+='</div>'});
+ document.getElementById('c').innerHTML=html;
+ // subtítulos cinéticos: bloques de 3 palabras, la activa salta y se pinta de amarillo
+ let k=s.pal.findIndex(w=>t<w.t1);if(k<0)k=s.pal.length-1;const g0=Math.floor(k/3)*3,grp=s.pal.slice(g0,g0+3);
+ const show=t>=s.pal[0].t0-0.1;
+ document.getElementById('cap').innerHTML=show?grp.map((w,j)=>{const act=(g0+j===k),pop=act?1+0.16*Math.max(0,1-(t-w.t0)*7):1;
+  return `<span style="color:${act?'#ffd23f':'#fff'};transform:scale(${act?Math.max(1,pop):1}) translateY(${act?-6:0}px)">${w.w}</span>`}).join(' '):'';
+ // transición: cortinilla de color en cada cambio de escena
+ const wp=document.getElementById('wipe');let tx=-120,bd=null;
+ for(let j=1;j<S.length;j++){const b=S[j].start,d=t-b;if(d>-0.14&&d<0.16){bd=S[j];tx=d<0?-120+120*ease((d+0.14)/0.14):120*ease(d/0.16);break}}
+ wp.style.transform=`translateX(${tx}%) skewX(-14deg)`;if(bd)wp.style.background=`hsl(${bd.color},85%,55%)`;
+ document.getElementById('bar').style.width=(t/total*100)+'%';
+}
+</script>
+
+<script src="personaje.js"></script>
