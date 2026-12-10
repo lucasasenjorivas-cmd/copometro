@@ -1,0 +1,54 @@
+{
+ "titulo": "Antes de gastar un euro en tu idea, haz esto",
+ "voz": "eleven:Aria",
+ "estilo": "flat vector illustration, soft gradients, warm teal and coral palette, minimal clean shapes, vertical, empty scene with no people, no text, no writing, no logos",
+ "escenas": [
+  {
+   "voz": "Antes de gastar un euro en tu idea de negocio, haz esto.",
+   "titulo": "ANTES DE\nGASTAR",
+   "color": 265,
+   "pose": "pensando",
+   "cara": "pensando",
+   "extra": "gancho",
+   "imagen_ia": "a cozy home office desk at night with a lamp and a window showing city lights, empty chair",
+   "animar": "slow subtle camera push in, lamp glow softly flickers, city lights twinkle"
+  },
+  {
+   "voz": "Habla con diez personas que tengan el problema. No les vendas nada: pregunta cómo lo resuelven hoy.",
+   "titulo": "HABLA CON\n10 PERSONAS",
+   "color": 12,
+   "pose": "gesto",
+   "cara": "feliz",
+   "extra": "diez",
+   "imagen_ia": "a cozy cafe interior with a small table, two coffee cups and a notebook"
+  },
+  {
+   "voz": "Si todas lo resuelven con una hoja de cálculo y les da igual, tu idea no duele lo suficiente.",
+   "titulo": "¿LES DA\nIGUAL?",
+   "color": 38,
+   "pose": "encoger",
+   "cara": "meh",
+   "extra": "hoja",
+   "imagen_ia": "a plain modern office wall with a big window and a desk plant"
+  },
+  {
+   "voz": "Pero si alguien te pregunta cuándo puede comprarlo, ahí tienes un cliente, no un curioso.",
+   "titulo": "AHÍ ESTÁ\nTU CLIENTE",
+   "color": 160,
+   "pose": "saludo",
+   "cara": "feliz",
+   "extra": "cliente",
+   "imagen_ia": "a small bright workshop shop interior with shelves and a counter"
+  },
+  {
+   "voz": "Guarda este vídeo y esta semana ve a por esas diez conversaciones.",
+   "titulo": "HAZLO\nESTA SEMANA",
+   "color": 200,
+   "pose": "senalar",
+   "cara": "feliz",
+   "extra": "guardar",
+   "imagen_ia": "a city street at sunrise with buildings and a warm sun, empty"
+  }
+ ],
+ "velocidad": 1.05
+}

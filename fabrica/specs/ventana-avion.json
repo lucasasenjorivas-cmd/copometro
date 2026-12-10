@@ -1,0 +1,35 @@
+{
+ "titulo": "Why Your Plane Window Has a Tiny Hole",
+ "voz": "eleven:George",
+ "velocidad": 1.05,
+ "plantilla": "diorama",
+ "estilo": "soft pastel colors, cute 3D low-poly isometric diorama, clay-like miniature, tilt-shift, warm soft lighting, rounded shapes, vertical composition, no text, no writing, no logos, no real people",
+ "escenas": [
+  {
+   "voz": "Someone drilled a hole in your airplane window. On purpose.",
+   "imagen_ia": "miniature airplane cabin window seen from the seat with a tiny pinhole near the bottom edge of the glass, soft daylight",
+   "animar": "slow gentle camera push in toward the window, soft light shimmer, subtle motion"
+  },
+  {
+   "voz": "Look near the bottom. Up high, the cabin is pumped full of air, and it pushes outward on every window.",
+   "imagen_ia": "miniature passenger jet flying above clouds, cutaway showing glowing air inside the cabin pushing outward against the walls"
+  },
+  {
+   "voz": "Your window is not one pane of glass. It is layered, with small gaps between.",
+   "imagen_ia": "cross-section miniature of an airplane window showing three separate transparent panes stacked with thin gaps between them"
+  },
+  {
+   "voz": "One layer is only a spare, waiting in case another breaks.",
+   "imagen_ia": "cross-section miniature of an airplane window where one pane is highlighted calm as a backup layer while another pane has a thin crack"
+  },
+  {
+   "voz": "So why punch a hole through one? Because the hole lets cabin air reach the gap,",
+   "imagen_ia": "cross-section miniature of an airplane window with small air currents flowing from the cabin through a tiny hole into the gap between panes"
+  },
+  {
+   "voz": "so the outer pane carries the whole load and the spare stays unstressed. That's why someone drilled a hole in your window.",
+   "imagen_ia": "cross-section miniature of an airplane window with the outer pane glowing as it holds back pressure while the inner panes stay calm",
+   "animar": "slow gentle camera push in, soft glow pulsing on the outer pane"
+  }
+ ]
+}
