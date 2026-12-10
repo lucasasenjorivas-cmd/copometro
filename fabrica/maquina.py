@@ -22,7 +22,7 @@ def audio(dur, ch, events, sr=24000):
         elif kind == 'gate': w = ping(420, 0.18, 0.12)+rng.standard_normal(int(0.12*sr)).astype(np.float32)*0.06*np.exp(-np.arange(int(0.12*sr))/sr*300)
         elif kind == 'note':
             f0 = [523.25, 587.33, 659.25, 698.46, 783.99, 880.0][int(p) % 6]
-            w = ping(f0, 0.20, 1.2)+ping(f0*2.76, 0.07, 0.6)+ping(f0*5.4, 0.03, 0.3)
+            w = ping(f0, 0.20, 1.2); w[:int(.6*sr)] += ping(f0*2.76, 0.07, 0.6); w[:int(.3*sr)] += ping(f0*5.4, 0.03, 0.3)
         elif kind == 'kick':
             x = np.arange(int(0.3*sr))/sr; w = (np.sin(2*np.pi*(150*np.exp(-x*18)+45)*x)*np.exp(-x*12)*0.55).astype(np.float32)
         else: w = ping(260, 0.28, 0.35)
