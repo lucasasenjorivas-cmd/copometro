@@ -221,8 +221,9 @@ public static class Program
         }
         catch { Parties = new Dictionary<string, Party>(); }
 
-        RUrl = Environment.GetEnvironmentVariable("UPSTASH_REDIS_REST_URL");
-        RTok = Environment.GetEnvironmentVariable("UPSTASH_REDIS_REST_TOKEN");
+        // Upstash copia los valores entre comillas: se ignoran, igual que los espacios
+        RUrl = (Environment.GetEnvironmentVariable("UPSTASH_REDIS_REST_URL") ?? "").Trim().Trim('"', '\'').Trim();
+        RTok = (Environment.GetEnvironmentVariable("UPSTASH_REDIS_REST_TOKEN") ?? "").Trim().Trim('"', '\'').Trim();
         if (string.IsNullOrEmpty(RUrl) || string.IsNullOrEmpty(RTok)) { RUrl = null; Console.WriteLine("Sin base de datos externa: solo data.json"); }
         else
         {
