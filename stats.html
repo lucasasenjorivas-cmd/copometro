@@ -42,7 +42,7 @@ fetch('/api/stats').then(function (r) { return r.json(); }).then(function (s) {
     kpi('fiestas con música', pct(s.withMusic, s.parties));
   var d = Object.keys(s.partiesPerDay || {}).slice(-14).reverse();
   document.getElementById('days').innerHTML = '<tr><th>Día</th><th class="n">Fiestas</th></tr>' + (d.map(function (k) { return '<tr><td>' + k + '</td><td class="n">' + s.partiesPerDay[k] + '</td></tr>'; }).join('') || '<tr><td colspan="2">Todavía no hay datos</td></tr>');
-  var names = { invite: 'Pulsó invitar', qr: 'Enseñó el QR', copy: 'Copió el enlace', wrapped_view: 'Vio el Wrapped', story_share: 'Compartió una historia', music_open: 'Abrió la música', taxi_click: 'Pulsó un taxi', food_click: 'Pulsó comida', feedback_open: 'Abrió comentarios', photo_set: 'Puso foto' };
+  var names = { invite: 'Pulsó invitar', qr: 'Enseñó el QR', copy: 'Copió el enlace', wrapped_view: 'Vio el Wrapped', story_share: 'Compartió una historia', music_open: 'Abrió la música', taxi_click: 'Pulsó un taxi', food_click: 'Pulsó comida', feedback_open: 'Abrió comentarios', photo_set: 'Puso foto', install_open: 'Pulsó poner el icono' };
   var e = Object.keys(s.events || {});
   document.getElementById('ev').innerHTML = '<tr><th>Acción</th><th class="n">Veces</th></tr>' + (e.map(function (k) { return '<tr><td>' + (names[k] || k) + '</td><td class="n">' + s.events[k] + '</td></tr>'; }).join('') || '<tr><td colspan="2">Todavía no hay datos</td></tr>');
 }).catch(function () { document.getElementById('kpis').textContent = 'No se pudieron cargar los datos.'; });

@@ -103,7 +103,7 @@ public static class Program
     }
 
     // Eventos anonimos (solo contadores por dia) y comentarios
-    static readonly string[] EvNames = { "invite", "qr", "copy", "wrapped_view", "story_share", "music_open", "taxi_click", "food_click", "feedback_open", "photo_set" };
+    static readonly string[] EvNames = { "invite", "qr", "copy", "wrapped_view", "story_share", "music_open", "taxi_click", "food_click", "feedback_open", "photo_set", "install_open" };
     static Dictionary<string, int> Ev = new Dictionary<string, int>();
     static bool EvDirty;
     static string EvFile;
@@ -379,6 +379,18 @@ public static class Program
         }
         if (path == "/health") { Write(s, 200, "text/plain", Encoding.UTF8.GetBytes("ok")); return; }
         if (path == "/favicon.ico") { Write(s, 204, "text/plain", new byte[0]); return; }
+        if (path == "/manifest.webmanifest")
+        {
+            string mf = "{\"name\":\"Copómetro\",\"short_name\":\"Copómetro\",\"lang\":\"es\",\"start_url\":\"/\",\"scope\":\"/\",\"display\":\"standalone\",\"background_color\":\"#12002b\",\"theme_color\":\"#12002b\",\"icons\":[{\"src\":\"/icon192.png\",\"sizes\":\"192x192\",\"type\":\"image/png\"},{\"src\":\"/icon512.png\",\"sizes\":\"512x512\",\"type\":\"image/png\"}]}";
+            Write(s, 200, "application/manifest+json; charset=utf-8", Encoding.UTF8.GetBytes(mf)); return;
+        }
+        Match im = Regex.Match(path, "^/(icon(180|192|512))\\.png$");
+        if (im.Success)
+        {
+            string ic = Path.Combine(Dir, im.Groups[1].Value + ".txt");
+            if (File.Exists(ic)) { try { Write(s, 200, "image/png", Convert.FromBase64String(File.ReadAllText(ic).Trim()), "public, max-age=86400"); return; } catch { } }
+            Write(s, 404, "text/plain", new byte[0]); return;
+        }
         if (path == "/og.jpg")
         {
             string og = Path.Combine(Dir, "og.txt");

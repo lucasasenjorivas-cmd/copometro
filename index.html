@@ -6,6 +6,9 @@
 <meta name="theme-color" content="#12002b">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Copómetro">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icon180.png">
 <meta property="og:title" content="Copómetro">
 <meta property="og:description" content="Cuenta las copas, mira el ranking y lanza retos. ¡Únete a la fiesta!">
 <meta property="og:type" content="website">
@@ -222,6 +225,8 @@ textarea:focus { border-color: var(--cyan); outline: none; }
 .alert b { font-weight: 800; }
 .pl { text-decoration: none; }
 .center { text-align: center; }
+.more summary { cursor: pointer; font-weight: 700; color: var(--cyan); padding: 4px 0; }
+.more[open] { display: flex; flex-direction: column; gap: 14px; }
 .wr-safe { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; font-weight: 700; font-size: 13px; }
 .wr-awards { display: flex; flex-direction: column; gap: 6px; width: 100%; text-align: left; }
 .wr-awards div { background: rgba(0,0,0,.22); border-radius: 12px; padding: 7px 10px; font-size: 13px; font-weight: 700; display: flex; gap: 8px; align-items: center; }
@@ -383,6 +388,30 @@ textarea:focus { border-color: var(--cyan); outline: none; }
     (function f(t) { x.clearRect(0, 0, c.width, c.height); ps.forEach(function (p) { p.vy += .35; p.x += p.vx; p.y += p.vy; x.font = '28px serif'; x.fillText(e, p.x, p.y); }); if (t - t0 < 1100) requestAnimationFrame(f); else x.clearRect(0, 0, c.width, c.height); })(t0);
   }
 
+  /* ---------- acceso directo en el móvil ---------- */
+  var installEvt = null;
+  window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); installEvt = e; });
+  function installed() { return navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches; }
+  function installCard() {
+    if (installed()) return '';
+    return '<div class="card"><h2>📲 Tenla en tu móvil</h2><div class="note">Un icono en tu pantalla de inicio, sin pasar por la tienda.</div><button class="btn li" data-act="install">Poner el icono</button></div>';
+  }
+  function installModal() {
+    var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+    var inApp = /Instagram|FBAN|FBAV|TikTok|musical_ly|Snapchat|; wv\)/.test(ua);
+    var steps = ios
+      ? ['Abre esta página en <b>Safari</b>.', 'Toca el botón <b>Compartir</b> (un cuadrado con una flecha hacia arriba). Si no lo ves, está dentro de <b>⋯</b>.', 'Baja y toca <b>Añadir a pantalla de inicio</b>.', 'Toca <b>Añadir</b>.']
+      : ['Abre esta página en <b>Chrome</b>.', 'Toca el menú <b>⋮</b> (arriba a la derecha).', 'Toca <b>Añadir a pantalla de inicio</b> o <b>Instalar aplicación</b>.', 'Confirma con <b>Instalar</b> o <b>Añadir</b>.'];
+    showModal('<h2>Ponla en tu móvil</h2>' + (inApp ? '<p><b>Primero:</b> estás dentro de otra app. Abre su menú y elige «Abrir en el navegador».</p>' : '') +
+      '<ol class="how" style="text-align:left">' + steps.map(function (s) { return '<li>' + s + '</li>'; }).join('') + '</ol>' +
+      '<p>Desde el icono puede que te pida tu nombre otra vez. Para volver a tu fiesta, usa su código de 4 letras.</p>');
+  }
+  function install() {
+    ev('install_open');
+    if (!installEvt) return installModal();
+    var e = installEvt; installEvt = null; e.prompt();
+  }
+
   /* ---------- profile / home views ---------- */
   function logo() { return '<div class="logo"><div class="ball"></div><h1>Copómetro</h1><div class="tag">Cuenta las copas, presume del ranking y paga los retos.</div></div>'; }
   function emojiRow() {
@@ -395,9 +424,10 @@ textarea:focus { border-color: var(--cyan); outline: none; }
       '<label class="ghost filebtn">🖼️ Galería<input id="in-gal" type="file" accept="image/*" hidden></label>' +
       '<button class="ghost" data-act="rmphoto" id="rm-ph"' + (S.prof.photo ? '' : ' hidden') + '>Quitar</button></div></div>';
   }
-  function profFields(nameVal) {
-    return '<label class="f" for="in-name">Tu nombre<input id="in-name" type="text" maxlength="18" placeholder="Ej: Lucas el Imparable" value="' + esc(nameVal) + '" autocomplete="off"></label>' + photoRow() + emojiRow() +
-      '<label class="f" for="in-ig">Tu Instagram (opcional)<input id="in-ig" type="text" maxlength="40" placeholder="@tuusuario" value="' + esc(S.prof.ig ? '@' + S.prof.ig : '') + '" autocapitalize="none" autocomplete="off"></label>' +
+  function profFields(nameVal, extra, open) {
+    return '<label class="f" for="in-name">Tu nombre<input id="in-name" type="text" maxlength="18" placeholder="Ej: Lucas el Imparable" value="' + esc(nameVal) + '" autocomplete="off"></label>' +
+      '<details class="more"' + (open ? ' open' : '') + '><summary>Personalizar (opcional)</summary>' + (extra || '') + photoRow() + emojiRow() +
+      '<label class="f" for="in-ig">Tu Instagram (opcional)<input id="in-ig" type="text" maxlength="40" placeholder="@tuusuario" value="' + esc(S.prof.ig ? '@' + S.prof.ig : '') + '" autocapitalize="none" autocomplete="off"></label></details>' +
       '<label class="chk"><input id="in-age" type="checkbox"' + (S.prof.adult ? ' checked' : '') + '><span>Tengo 18 años o más y me comprometo a beber con responsabilidad.</span></label>' +
       '<div class="note"><a href="#" data-act="privacy">Privacidad y datos</a></div>';
   }
@@ -405,13 +435,14 @@ textarea:focus { border-color: var(--cyan); outline: none; }
     S.view = 'home';
     var resume = S.last ? '<div class="card"><div class="note">Tu última fiesta</div><h2>' + esc(S.last.name) + '</h2><button class="btn li" data-act="resume">Volver a la fiesta ' + esc(S.last.code) + '</button></div>' : '';
     $app.innerHTML = logo() + resume +
-      '<div class="card"><h2>Cómo funciona</h2><ol class="how"><li>Crea la fiesta y pasa el enlace por WhatsApp.</li><li>Cada uno apunta lo que bebe y se mueve el medidor.</li><li>Lanza retos del 1 al 10 y, al terminar, sale el Wrapped para compartir en historias.</li></ol><div class="note">Gratis, sin registro y solo para mayores de 18.</div></div>' +
-      '<div class="card"><h2>Monta una fiesta</h2>' + profFields(S.prof.name) +
-      '<label class="f" for="in-party">Nombre de la fiesta<input id="in-party" type="text" maxlength="28" placeholder="Ej: Previa en casa de Marta" autocomplete="off"></label>' +
-      '<button class="btn" data-act="create">🎉 Crear fiesta</button></div>' +
+      '<div class="card"><h2>Monta una fiesta</h2>' + profFields(S.prof.name,
+        '<label class="f" for="in-party">Nombre de la fiesta<input id="in-party" type="text" maxlength="28" placeholder="Ej: Previa en casa de Marta" autocomplete="off"></label>') +
+      '<button class="btn" data-act="create">🎉 Crear fiesta</button><div class="err" id="err">' + esc(S.err) + '</div></div>' +
       '<div class="card"><h2>¿Te han pasado un código?</h2><label class="f" for="in-code">Código de la fiesta<input id="in-code" class="code" type="text" maxlength="4" placeholder="ABCD" autocapitalize="characters" autocomplete="off"></label>' +
       '<button class="btn cy" data-act="joincode">🚪 Entrar</button></div>' +
-      '<div class="err" id="err">' + esc(S.err) + '</div><div class="note center">Bebe con cabeza. Si has bebido, no conduzcas. 🚕<br><a href="#" data-act="privacy">Privacidad y condiciones</a> · <a href="#" data-act="feedback">Dar opinión</a></div>';
+      '<div class="card"><h2>Cómo funciona</h2><ol class="how"><li>Crea la fiesta y pasa el enlace por WhatsApp.</li><li>Cada uno apunta lo que bebe y se mueve el medidor.</li><li>Lanza retos del 1 al 10 y, al terminar, sale el Wrapped para compartir en historias.</li></ol><div class="note">Gratis, sin registro y solo para mayores de 18.</div></div>' +
+      installCard() +
+      '<div class="note center">Bebe con cabeza. Si has bebido, no conduzcas. 🚕<br><a href="#" data-act="privacy">Privacidad y condiciones</a> · <a href="#" data-act="feedback">Dar opinión</a></div>';
   }
   function inviteView() {
     S.view = 'invite';
@@ -421,7 +452,7 @@ textarea:focus { border-color: var(--cyan); outline: none; }
   }
   function editView() {
     S.view = 'edit';
-    $app.innerHTML = '<div class="card"><h2>Tus datos</h2>' + profFields(S.prof.name) + '<button class="btn li" data-act="saveprof">Guardar</button><button class="ghost" data-act="cancel">Cancelar</button><div class="err" id="err">' + esc(S.err) + '</div></div>';
+    $app.innerHTML = '<div class="card"><h2>Tus datos</h2>' + profFields(S.prof.name, '', true) +'<button class="btn li" data-act="saveprof">Guardar</button><button class="ghost" data-act="cancel">Cancelar</button><div class="err" id="err">' + esc(S.err) + '</div></div>';
   }
   function setErr(m) { S.err = m; var e = document.getElementById('err'); if (e) e.textContent = m; }
   function readProf() {
@@ -802,7 +833,7 @@ textarea:focus { border-color: var(--cyan); outline: none; }
       return '<div class="pp' + (p.id === S.prof.pid ? ' me' : '') + '"><div class="av">' + avi(p) + '</div><div class="mid"><div class="nm">' + esc(p.name) + (p.id === S.prof.pid ? '<span class="tg">TÚ</span>' : '') + (p.id === hostId ? '<span class="tg host">👑 ANFITRIÓN</span>' : '') + '</div>' +
         '<div class="lb">' + esc(levelOf(t)) + ' · ' + t + (t === 1 ? ' trago' : ' tragos') + '</div><div class="brk">' + (brk || 'Aún nada') + '</div><div class="brk">Entró a las ' + hora + '</div>' + ig + '</div></div>';
     }).join('');
-    return head + music + '<div class="card"><h2>👥 Quién está</h2><div class="rows">' + rows + '</div></div>' +
+    return head + music + '<div class="card"><h2>👥 Quién está</h2><div class="rows">' + rows + '</div></div>' + installCard() +
       '<div class="card"><div class="seg"><button class="ghost" data-act="edit">✏️ Mis datos y foto</button><button class="ghost" data-act="leave">Salir de la fiesta</button></div></div>';
   }
   function partyView() {
@@ -836,6 +867,7 @@ textarea:focus { border-color: var(--cyan); outline: none; }
     if (a === 'privacy') privacyModal();
     else if (a === 'feedback') feedbackModal();
     else if (a === 'invite') invite();
+    else if (a === 'install') install();
     else if (a === 'savemusic') { var mi = document.getElementById('in-music'); if (!mi || !mi.value.trim()) return toast('Pega primero un enlace'); act('music', { pid: S.prof.pid, url: mi.value.trim() }, '🎵 Música guardada'); }
     else if (a === 'clearmusic') act('music', { pid: S.prof.pid, url: '' }, 'Música quitada');
     else if (a === 'qr') qrModal();
