@@ -1,0 +1,51 @@
+{
+ "titulo": "Por qué muchas presas son más gruesas por abajo",
+ "voz": "eleven:George",
+ "velocidad": 1.05,
+ "plantilla": "presa",
+ "webgl": true,
+ "escenas": [
+  {
+   "voz": "¿Por qué muchas presas son mucho más gruesas por abajo?",
+   "sin_whoosh": true
+  },
+  {
+   "voz": "Porque el agua no empuja igual en todas partes: cuanto más profundo, más fuerte empuja.",
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     1.0,
+     "ping"
+    ]
+   ]
+  },
+  {
+   "voz": "Cada diez metros de profundidad suman, más o menos, una atmósfera de presión.",
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     0.6,
+     "ding"
+    ],
+    [
+     2.6,
+     "ding"
+    ]
+   ]
+  },
+  {
+   "voz": "Por eso la base soporta el mayor empuje, y necesita más material para resistirlo.",
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     0.2,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "voz": "Y por eso muchas presas tienen forma de trapecio, y no de muro recto.",
+   "sin_whoosh": true
+  }
+ ]
+}

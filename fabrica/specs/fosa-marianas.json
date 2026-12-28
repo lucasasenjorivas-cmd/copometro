@@ -1,0 +1,56 @@
+{
+ "titulo": "Caer al fondo de la fosa de las Marianas",
+ "voz": "eleven:George",
+ "velocidad": 1.05,
+ "plantilla": "oceano",
+ "escenas": [
+  {
+   "voz": "Imagina que te sueltan en el punto más profundo del océano.",
+   "prof": 30,
+   "sin_whoosh": true
+  },
+  {
+   "voz": "Son casi once kilómetros: la fosa de las Marianas.",
+   "prof": 120,
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     0.2,
+     "ping"
+    ]
+   ]
+  },
+  {
+   "voz": "A doscientos metros, casi no llega la luz del sol.",
+   "prof": 260,
+   "sin_whoosh": true
+  },
+  {
+   "voz": "A unos cuatro mil, descansa el Titanic.",
+   "prof": 3800,
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     3.0,
+     "ping"
+    ]
+   ]
+  },
+  {
+   "voz": "Y abajo del todo, la presión es más de mil veces la que sientes ahora mismo.",
+   "prof": 10935,
+   "sin_whoosh": true,
+   "sfx": [
+    [
+     5.5,
+     "boom"
+    ]
+   ]
+  },
+  {
+   "voz": "¿Qué lugar del planeta te gustaría explorar después? Cuéntamelo en comentarios.",
+   "prof": 10935,
+   "sin_whoosh": true
+  }
+ ]
+}

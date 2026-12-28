@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Estudio de Shorts</title>
+<style>
+:root{--bg:#f3f5f9;--card:#fff;--fg:#141a2b;--mut:#5b6580;--line:#dce1ec;--acc:#2447d6;--accfg:#fff;--ok:#1c7c4d;--warn:#8a5a00;--warnbg:#fff3d1;--code:#0f1a33;--r:12px}
+@media (prefers-color-scheme:dark){:root{--bg:#0b1222;--card:#121c33;--fg:#e8edfa;--mut:#9aa8c7;--line:#25324f;--acc:#7c9bff;--accfg:#0b1222;--ok:#5fd39b;--warn:#ffd98a;--warnbg:#3a2c08;--code:#070d1b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.55 Inter,system-ui,Segoe UI,Arial,sans-serif}
+header{padding:18px max(16px,4vw);display:flex;gap:16px;align-items:center;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--card)}
+h1{font-size:1.25rem;margin:0}nav{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
+nav button{border:1px solid var(--line);background:transparent;color:var(--fg);padding:8px 14px;border-radius:99px;cursor:pointer;font:inherit}
+nav button.on{background:var(--acc);color:var(--accfg);border-color:var(--acc)}
+main{max-width:1100px;margin:0 auto;padding:20px max(16px,4vw) 60px;display:grid;gap:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px;min-width:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:18px}@media(max-width:860px){.grid2{grid-template-columns:1fr}}
+label{display:block;font-weight:600;margin:12px 0 4px}label small{font-weight:400;color:var(--mut)}
+input,select,textarea{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:9px;background:var(--bg);color:var(--fg);font:inherit}
+textarea{min-height:96px;resize:vertical}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:520px){.row{grid-template-columns:1fr}}
+button.go{margin-top:16px;width:100%;padding:13px;border:0;border-radius:10px;background:var(--acc);color:var(--accfg);font-family:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+button.go:disabled{opacity:.5;cursor:wait}
+.chip{display:inline-block;padding:2px 10px;border-radius:99px;border:1px solid var(--line);font-size:.8rem;color:var(--mut)}
+.warn{background:var(--warnbg);color:var(--warn);padding:10px 12px;border-radius:9px;font-size:.9rem}
+pre{background:var(--code);color:#dfe8ff;border-radius:9px;padding:12px;overflow:auto;max-height:340px;font:12.5px/1.45 ui-monospace,Consolas,monospace;white-space:pre-wrap;margin:8px 0 0}
+video{width:100%;max-width:320px;border-radius:12px;background:#000;aspect-ratio:9/16}
+.vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.copy{display:flex;gap:8px;align-items:flex-start;margin-top:6px}.copy div{flex:1;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:.9rem;white-space:pre-wrap;min-width:0;word-break:break-word}
+.copy button{border:1px solid var(--line);background:var(--card);color:var(--fg);border-radius:8px;padding:6px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.9rem}th,td{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:middle}td input{padding:6px 8px;width:92px}
+.scroll{overflow-x:auto}.best{color:var(--ok);font-weight:700}h2{font-size:1.05rem;margin:0 0 6px}p{margin:6px 0}.mut{color:var(--mut)}
+ul.tips{margin:8px 0 0;padding-left:20px}ul.tips li{margin:4px 0}
+[hidden]{display:none!important}
+</style></head><body>
+<header><h1>Estudio de Shorts</h1><span id="estado" class="chip">comprobando…</span>
+<nav><button data-t="crear" class="on">Crear</button><button data-t="bib">Biblioteca</button><button data-t="res">Resultados</button></nav></header>
+<main>
+<section id="t-crear" class="grid2">
+ <div class="card"><h2>Nuevo short</h2><p class="mut">Escribe el tema o el título. Claude investiga, escribe el guion, genera imágenes y voz, y monta el vídeo con música y subtítulos.</p>
+  <label for="tema">Tema o título <small>(una idea concreta funciona mejor)</small></label>
+  <textarea id="tema" placeholder="Ej.: ¿Cuánto tardarías en caer al fondo de la fosa de las Marianas?"></textarea>
+  <div class="row"><div><label for="formato">Formato</label><select id="formato"><option value="auto">Automático (lo elige Claude)</option><option value="escena">Escena con infografía (regla, medidor, escala)</option><option value="personaje">Personaje 2D que explica</option><option value="imagenes">Imágenes y clips con IA</option></select></div>
+  <div><label for="gancho">Tipo de gancho</label><select id="gancho"><option value="auto">Automático</option><option>Pregunta imposible</option><option>Dato que no te esperas</option><option>Hipótesis "¿Y si…?"</option><option>Error común</option><option>Promesa concreta</option></select></div></div>
+  <div class="row"><div><label for="voz">Voz</label><select id="voz"><option value="eleven:George">George (hombre, natural)</option><option value="eleven:Aria">Aria (mujer, natural)</option><option value="es-ES">España, gratis (más robótica)</option></select></div>
+  <div><label for="objetivo">Objetivo</label><select id="objetivo"><option>visualizaciones</option><option>captar clientes</option><option>suscriptores</option></select></div></div>
+  <label for="notas">Notas extra <small>(opcional)</small></label><textarea id="notas" style="min-height:56px" placeholder="Ej.: tono serio, que termine enlazando con el principio…"></textarea>
+  <label style="display:flex;gap:8px;align-items:center;font-weight:500"><input type="checkbox" id="inv" checked style="width:auto"> Investigar en internet y citar fuentes</label>
+  <button class="go" id="crear">Crear short</button><p id="aviso" class="warn" hidden></p>
+ </div>
+ <div class="card"><h2>Resultado</h2><p id="vacio" class="mut">Aquí aparecerá el progreso y el vídeo. Tarda entre 3 y 10 minutos.</p>
+  <div id="prog" hidden><p><b id="est">en curso</b> · <span id="seg" class="mut"></span></p><pre id="log"></pre></div><div id="out"></div>
+  <hr style="border:0;border-top:1px solid var(--line);margin:16px 0"><h2>Reglas del gancho</h2><ul class="tips"><li>La primera frase, de 8 palabras como máximo, abre una duda o promete algo concreto.</li><li>Hay imagen en movimiento desde el primer fotograma.</li><li>Nada de "hola" ni "en este vídeo".</li><li>La última frase conecta con la primera para que se vuelva a ver.</li></ul></div>
+</section>
+<section id="t-bib" hidden><div class="card"><h2>Biblioteca</h2><div id="vg" class="vgrid"></div></div></section>
+<section id="t-res" hidden class="grid2" style="grid-template-columns:1fr">
+ <div class="card"><h2>Resultados de cada vídeo</h2><p class="mut">Copia estos números de YouTube Studio a los 3 días de publicar: <b>Visualizaciones</b>, <b>Vistos frente a deslizados (%)</b> y <b>Porcentaje medio visto (%)</b>.</p><div class="scroll"><table id="tr"></table></div></div>
+ <div class="card"><h2>Qué funciona mejor</h2><div class="row"><div><label for="dim">Agrupar por</label><select id="dim"><option value="formato">Formato</option><option value="gancho">Tipo de gancho</option><option value="nicho">Nicho</option></select></div></div><div class="scroll"><table id="ta"></table></div><p class="mut" id="nota"></p></div>
+</section></main>
+<script>
+const $=id=>document.getElementById(id);const api=(u,o)=>fetch(u,o).then(r=>r.json());
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('on',x===b));['crear','bib','res'].forEach(t=>$('t-'+t).hidden=t!==b.dataset.t);if(b.dataset.t==='bib')bib();if(b.dataset.t==='res')res()});
+api('/api/estado').then(e=>{$('estado').textContent=(e.claude?'Claude ✓':'Claude ✗')+' · '+(e.fal?'fal ✓':'fal ✗');if(!e.claude||!e.fal){$('aviso').hidden=false;$('aviso').textContent=(!e.claude?'No encuentro el comando "claude". ':'')+(!e.fal?'Falta la variable FAL_KEY (voz e imágenes). ':'')+'Mira el README.'}});
+const copy=(t)=>`<div class="copy"><div>${t.replace(/</g,'&lt;')}</div><button type="button" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent).then(()=>{this.textContent='Copiado'}).catch(()=>{})">Copiar</button></div>`;
+function ficha(v){const m=v.meta||{};return `<video controls preload="metadata" src="/videos/${encodeURIComponent(v.archivo)}"></video>`+(m.titulo?`<p><b>Título</b></p>${copy(m.titulo)}`:'')+(m.descripcion?`<p><b>Descripción</b></p>${copy(m.descripcion)}`:'')+(m.hashtags?`<p><b>Hashtags</b></p>${copy((m.hashtags||[]).join(' '))}`:'')+((m.fuentes||[]).length?`<p class="mut">Fuentes: ${(m.fuentes||[]).map(f=>`<a href="${f}" target="_blank" rel="noopener">${f.replace(/^https?:\/\//,'').slice(0,40)}</a>`).join(' · ')}</p>`:'')}
+let timer=null;
+$('crear').onclick=async()=>{const b=$('crear');b.disabled=true;$('vacio').hidden=true;$('prog').hidden=false;$('out').innerHTML='';$('log').textContent='';
+ const r=await api('/api/crear',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({tema:$('tema').value,formato:$('formato').value,gancho:$('gancho').value,voz:$('voz').value,objetivo:$('objetivo').value,notas:$('notas').value,investigar:$('inv').checked})});
+ if(r.error){alert(r.error);b.disabled=false;return}
+ const t0=Date.now();timer=setInterval(async()=>{const j=await api('/api/trabajo/'+r.id);$('est').textContent=j.estado;$('seg').textContent=Math.round((Date.now()-t0)/1000)+' s';const L=$('log');L.textContent=(j.log||[]).join('\n');L.scrollTop=L.scrollHeight;
+  if(j.estado!=='en curso'){clearInterval(timer);b.disabled=false;const l=await api('/api/lista');const nuevos=l.filter(v=>(j.videos||[]).includes(v.archivo));$('out').innerHTML=nuevos.length?nuevos.map(ficha).join(''):'<p class="warn">Terminó sin generar un vídeo nuevo. Revisa el registro de arriba.</p>'}},2000)};
+async function bib(){const l=await api('/api/lista');$('vg').innerHTML=l.length?l.map(v=>`<div class="card">${ficha(v)}<p class="mut">${v.archivo}</p></div>`).join(''):'<p class="mut">Aún no hay vídeos.</p>'}
+async function res(){const [l,r]=await Promise.all([api('/api/lista'),api('/api/resultados')]);const mp={};r.forEach(x=>mp[x.video]=x);
+ $('tr').innerHTML='<tr><th>Vídeo</th><th>Visualiz.</th><th>Vistos %</th><th>% medio visto</th><th>Suscr.</th><th></th></tr>'+l.map((v,i)=>{const x=mp[v.archivo]||{};return `<tr><td>${v.meta.titulo||v.archivo}<br><span class="chip">${v.meta.formato||'?'}</span> <span class="chip">${v.meta.gancho||'?'}</span></td><td><input id="a${i}" type="number" value="${x.vistas??''}"></td><td><input id="b${i}" type="number" value="${x.pct_visto??''}"></td><td><input id="c${i}" type="number" value="${x.ret_media??''}"></td><td><input id="d${i}" type="number" value="${x.subs??''}"></td><td><button onclick="guardar(${i},'${v.archivo.replace(/'/g,"\\'")}')">Guardar</button></td></tr>`}).join('');
+ window._l=l;window._r=r;analisis()}
+async function guardar(i,f){await api('/api/resultados',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({video:f,vistas:+$('a'+i).value,pct_visto:+$('b'+i).value,ret_media:+$('c'+i).value,subs:+$('d'+i).value})});res()}
+function analisis(){const dim=$('dim').value,g={};(window._r||[]).forEach(x=>{const v=(window._l||[]).find(v=>v.archivo===x.video);if(!v)return;const k=v.meta[dim]||'sin etiquetar';(g[k]=g[k]||[]).push(x)});
+ const av=(a,f)=>a.reduce((s,x)=>s+(+x[f]||0),0)/a.length;const rows=Object.entries(g).map(([k,a])=>({k,n:a.length,v:av(a,'vistas'),p:av(a,'pct_visto'),m:av(a,'ret_media')})).sort((a,b)=>b.p-a.p);
+ $('ta').innerHTML='<tr><th>'+dim+'</th><th>Vídeos</th><th>Visualiz. (media)</th><th>Vistos %</th><th>% medio visto</th></tr>'+rows.map((r,i)=>`<tr><td class="${i===0&&r.n>=3?'best':''}">${r.k}</td><td>${r.n}</td><td>${Math.round(r.v)}</td><td>${r.p.toFixed(1)}</td><td>${r.m.toFixed(1)}</td></tr>`).join('');
+ $('nota').textContent=rows.length?(rows.some(r=>r.n>=3)?'Marcado en verde: el grupo con más "vistos %" y al menos 3 vídeos.':'Hacen falta al menos 3 vídeos por grupo para sacar conclusiones. Con menos, es ruido.'):'Guarda resultados para ver la comparación.'}
+$('dim').onchange=analisis;
+</script></body></html>

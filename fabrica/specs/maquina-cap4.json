@@ -1,0 +1,40 @@
+{
+ "chapter": 4,
+ "dur": 16,
+ "kicker": "MARBLE MUSIC MACHINE \u00b7 PART 4",
+ "hook": "How do we release one marble at a time?",
+ "neu": "New: the timing gate",
+ "end": "What should we add next?",
+ "cam": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 2.5,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 4.6,
+   "x": -4,
+   "y": 7,
+   "d": 40
+  },
+  {
+   "t": 13,
+   "x": -4,
+   "y": 7,
+   "d": 40
+  },
+  {
+   "t": 14.4,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  }
+ ]
+}

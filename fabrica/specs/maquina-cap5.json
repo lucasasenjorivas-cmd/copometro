@@ -1,0 +1,40 @@
+{
+ "chapter": 5,
+ "dur": 16,
+ "kicker": "MARBLE MUSIC MACHINE \u00b7 PART 5",
+ "hook": "Time for the first notes",
+ "neu": "New: the bells",
+ "end": "What should we add next?",
+ "cam": [
+  {
+   "t": 0,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 2.5,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  },
+  {
+   "t": 4.6,
+   "x": -1,
+   "y": 2,
+   "d": 56
+  },
+  {
+   "t": 13,
+   "x": -1,
+   "y": 2,
+   "d": 56
+  },
+  {
+   "t": 14.4,
+   "x": 0,
+   "y": 0,
+   "d": 84
+  }
+ ]
+}

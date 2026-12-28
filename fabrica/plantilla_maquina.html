@@ -1,0 +1,121 @@
+<!doctype html><meta charset="utf-8">
+<style>
+*{margin:0;box-sizing:border-box}html,body{background:#0f131b}body{width:1080px;height:1920px;overflow:hidden;font-family:'Inter','Arial Black','Impact',sans-serif;position:relative}
+#gl{position:absolute;left:0;top:0}canvas{display:block}
+.t{position:absolute;left:30px;right:30px;text-align:center;color:#fff;font-weight:900;text-transform:uppercase;-webkit-text-stroke:13px #0a0d14;paint-order:stroke fill;letter-spacing:-1px;text-shadow:0 8px 0 rgba(0,0,0,.35);opacity:0}
+#kick{top:96px;font-size:44px;color:#ffd23f;letter-spacing:2px}
+#hook{top:230px;font-size:92px;line-height:1.05}
+#neu{top:230px;font-size:70px;color:#c8ff3c}
+#end{bottom:210px;font-size:72px;line-height:1.05}
+#bar{position:absolute;left:0;bottom:0;height:12px;background:linear-gradient(90deg,#ffd23f,#ff6a4d)}
+</style>
+<div id="gl"></div><div id="kick" class="t"></div><div id="hook" class="t"></div><div id="neu" class="t"></div><div id="end" class="t"></div><div id="bar"></div>
+<script src="vendor/three.min.js"></script>
+<script>
+window.initEnv=()=>{};
+const LX=5.5,VL=2.4,VR=4.6,VC=3.6,GR=22,MR=0.45,YB=-13,YT=11,RS=1.0;
+let R,sc,cam,S={},CH=1,total=16,marbles=[],cups=[],links=[],MOD={gears:[],lift:[],ramp:[],gate:[],bells:[],drum:[],wheel:[]},bellObs=[],gateObs={},drumObs={},ghost,seg=[],T=0,DEL=1,GAP=1,CAMK=[];
+const cl=x=>Math.min(1,Math.max(0,x)),sm=x=>{x=cl(x);return x*x*(3-2*x)},lerp=(a,b,t)=>a+(b-a)*t;
+const mat=(c,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:.38,metalness:.05},o));
+function gearGeom(N,m,thick,hole){const Rp=N*m/2,Ro=Rp+m*0.9,Rr=Rp-m*1.0,p=2*Math.PI/N,s=new THREE.Shape(),pts=[];
+ for(let i=0;i<N;i++){const a=i*p;pts.push([Rr,a-p*0.28],[Ro,a-p*0.16],[Ro,a+p*0.16],[Rr,a+p*0.28])}
+ pts.forEach(([r,a],k)=>{const x=r*Math.cos(a),y=r*Math.sin(a);k?s.lineTo(x,y):s.moveTo(x,y)});s.closePath();
+ const h=new THREE.Path();h.absarc(0,0,hole,0,Math.PI*2,true);s.holes.push(h);
+ const g=new THREE.ExtrudeGeometry(s,{depth:thick,bevelEnabled:true,bevelSize:0.03,bevelThickness:0.03,bevelSegments:1});g.translate(0,0,-thick/2);return g}
+function add(mod,mesh){mesh.userData.solid=mesh.material;MOD[mod].push(mesh);sc.add(mesh);return mesh}
+function box(w,h,d,c){return new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c))}
+function seg_(kind,x0,y0,x1,y1){let dur;if(kind==='wait')dur=.45;else if(kind==='fall')dur=Math.sqrt(2*Math.abs(y0-y1)/GR);else{const L=Math.hypot(x1-x0,y1-y0);dur=L/(kind==='lift'?VL:kind==='chute'?VC:VR)}seg.push({kind,x0,y0,x1,y1,dur});}
+function buildPath(){
+ const X0=LX+1.6;seg_('lift',X0,-9.5,X0,11.5);
+ seg_('roll',X0,11.8,-7,9.4);if(CH>=4)seg_('wait',-7,9.4,-7,9.4);seg_('fall',-7,9.4,-7,8.6);
+ const R=[[-7,8.6,3.5,6.4],[3.5,5.4,-7,3.2],[-7,2.2,3.5,0],[3.5,-1,-7,-3.2],[-7,-4.2,3.5,-6.4]];
+ R.forEach((r,i)=>{seg_('roll',r[0],r[1],r[2],r[3]);if(i<R.length-1)seg_('fall',r[2],r[3],r[2],r[3]-1)});
+ seg_('fall',3.5,-6.4,3.5,-7.2);seg_('chute',3.5,-7.2,X0,-9.5);
+ let tc=0;seg.forEach(s=>{s.t0=tc;tc+=s.dur});T=tc;const N=Math.max(4,Math.round(T/(4/VL)));DEL=T/N;GAP=VL*DEL;marbles=Array.from({length:N},(_,i)=>i)}
+function posAt(tau){tau=((tau%T)+T)%T;for(const s of seg){if(tau<s.t0+s.dur){const u=tau-s.t0,f=u/s.dur;if(s.kind==='fall')return {x:s.x0,y:s.y0-0.5*GR*u*u,k:s.kind,i:seg.indexOf(s)};return {x:lerp(s.x0,s.x1,f),y:lerp(s.y0,s.y1,f),k:s.kind,i:seg.indexOf(s)}}}return {x:seg[0].x0,y:seg[0].y0,k:'lift',i:0}}
+window.audioEvents=function(dur){const ev=[],nCh=CH;if(nCh<2)return ev;
+ marbles.forEach(i=>{for(let k=-1;k*T<dur+T;k++){const base=i*DEL+k*T;
+  seg.forEach((s,j)=>{const te=base+s.t0+s.dur;if(te<0||te>dur)return;
+   if(j===0&&base>=0&&base<=dur)ev.push([base,'pick',0]);
+   if(nCh>=3){if(s.kind==='fall')ev.push([te,'click',(j*37)%9]);else if(s.kind==='chute'){ev.push([te,'drop',0]);if(nCh>=6)ev.push([te,'kick',0])}
+    else if(s.kind==='wait')ev.push([te,'gate',0]);
+    else if(s.kind==='roll'&&j>0){if(nCh>=5){const ri=seg.slice(0,j).filter(q=>q.kind==='roll').length-1;ev.push([te,'note',ri])}else ev.push([te,'click',(j*53)%9])}}})}});
+ return ev.sort((a,b)=>a[0]-b[0])};
+function init(spec){CH=spec.chapter||1;total=spec.dur||16;S=spec;CAMK=spec.cam||[];buildPath();
+ R=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});R.setSize(1080,1920);R.setPixelRatio(1);document.getElementById('gl').appendChild(R.domElement);
+ sc=new THREE.Scene();sc.background=new THREE.Color(0x0f131b);cam=new THREE.PerspectiveCamera(30,1080/1920,1,400);
+ sc.add(new THREE.HemisphereLight(0xffffff,0x3a4258,.9));const dl=new THREE.DirectionalLight(0xffffff,1.15);dl.position.set(-25,35,50);sc.add(dl);
+ ghost=new THREE.MeshBasicMaterial({color:0x35d0ff,wireframe:true,transparent:true,opacity:.38});
+ // fondo y marco
+ const wall=box(30,40,.6,0x1a2130);wall.position.set(0,0,-3);sc.add(wall);
+ for(let y=-18;y<=18;y+=2){const l=box(30,.04,.05,0x232c3f);l.position.set(0,y,-2.65);sc.add(l)}for(let x=-14;x<=14;x+=2){const l=box(.04,40,.05,0x232c3f);l.position.set(x,0,-2.65);sc.add(l)}
+ [[-9.6,0x2563eb],[9.6,0xd8342c]].forEach(([x,c])=>{const p=box(.9,35.5,1.2,c);p.position.set(x,0,-1.6);sc.add(p)});
+ [[16,0xffd23f],[0,0xffd23f],[-16,0xffd23f]].forEach(([y,c])=>{const b=box(20,.8,1.2,c);b.position.set(0,y,-1.6);sc.add(b)});
+ const fl=box(24,1,5,0x3a4258);fl.position.set(0,-17.8,0);sc.add(fl);
+ // === Módulo 1: tren de engranajes y motor ===
+ const m=0.2,Y=-13,G=[{N:20,x:-6.5,z:-.7,c:0xffd23f},{N:40,x:-.5,z:-.7,c:0xff3b30},{N:24,x:-.5,z:.7,c:0x35d0ff},{N:36,x:LX,z:.7,c:0x34d399}];
+ S.g=G.map(g=>{const mesh=new THREE.Mesh(gearGeom(g.N,m,1.2,.3),mat(g.c));mesh.position.set(g.x,Y,g.z);add('gears',mesh);return mesh});
+ const motor=box(3.6,3.6,3,0x3a4150);motor.position.set(-6.5,Y,-2.4);add('gears',motor);const st=box(3.65,.7,3.05,0xff7a2f);st.position.set(-6.5,Y+1,-2.4);add('gears',st);
+ [[ -6.5,-.7],[-.5,0],[LX,.7]].forEach(([x,z])=>{const ax=new THREE.Mesh(new THREE.CylinderGeometry(.26,.26,3.4,12),mat(0xcfd6df));ax.rotation.x=Math.PI/2;ax.position.set(x,Y,z);add('gears',ax)});
+ // === Módulo 2: elevador de cadena ===
+ [[YB,0x35d0ff],[YT,0x35d0ff]].forEach(([y,c])=>{const sp=new THREE.Mesh(gearGeom(14,.15,.5,.25),mat(c));sp.position.set(LX,y,.7);sp.userData.rot=1;add('lift',sp)});
+ const nL=70;for(let i=0;i<nL;i++){const l=box(.55,.3,.42,0xe5e7eb);links.push(l);add('lift',l)}
+ const nC=Math.ceil((2*(YT-YB)+2*Math.PI*RS)/Math.max(.5,GAP))+1;for(let i=0;i<nC;i++){const c=new THREE.Group();const base=box(1.3,.26,.8,0xffd23f);base.position.set(.55,-.1,0);const back=box(.22,.8,.8,0xffd23f);back.position.set(0,.2,0);c.add(base,back);c.position.z=.7;cups.push(c);add('lift',base);add('lift',back);base.userData.g=c;back.userData.g=c;c.userData.parts=[base,back];MOD.lift.push(c)}
+ // === Módulo 3: rampa en zigzag y canal de retorno ===
+ seg.forEach((s,i)=>{if(s.kind==='roll'||s.kind==='chute'){const L=Math.hypot(s.x1-s.x0,s.y1-s.y0),ang=Math.atan2(s.y1-s.y0,s.x1-s.x0),tr=box(L,.22,1,s.kind==='chute'?0x34d399:0xff3b30);tr.position.set((s.x0+s.x1)/2,(s.y0+s.y1)/2-MR-.05,-.2);tr.rotation.z=ang;add('ramp',tr);
+  [-.5,.5].forEach(zz=>{const rl=box(L,.35,.1,0xffd23f);rl.position.set((s.x0+s.x1)/2,(s.y0+s.y1)/2-MR+.1,-.2+zz);rl.rotation.z=ang;add('ramp',rl)})}});
+ // === Módulos futuros (solo plano) ===
+ // === Módulo 4: compuerta con leva ===
+ {const cw=new THREE.Mesh(new THREE.CylinderGeometry(.95,.95,.7,8),mat(0x34d399));cw.rotation.x=Math.PI/2;cw.position.set(-8.6,11.2,.5);add('gate',cw);gateObs.cam=cw;
+  const lobe=box(.35,.35,.8,0xffd23f);lobe.position.set(0,.8,0);cw.add(lobe);lobe.userData.solid=lobe.material;MOD.gate.push(lobe);
+  const arm=box(1.6,.22,.6,0xff3b30);arm.position.set(-7.9,10.0,.4);add('gate',arm);gateObs.arm=arm;
+  const post=box(.25,1.1,.6,0xcfd6df);post.position.set(-8.7,9.7,.4);add('gate',post)}
+ // === Módulo 5: campanas en los giros de la rampa ===
+ {const pts=[[-7,9.4],[3.5,6.4],[-7,3.2],[3.5,0],[-7,-3.2],[3.5,-6.4]],cols=[0xff3b30,0xff7a2f,0xffd23f,0x34d399,0x35d0ff,0x8b5cf6];
+  pts.forEach(([x,y],k)=>{const b=new THREE.Mesh(new THREE.BoxGeometry(.8,1.1,.6),mat(cols[k],{emissive:0x000000,roughness:.25,metalness:.4}));b.position.set(x<0?-7.9:4.1,y-.6,.45);add('bells',b);bellObs.push({m:b,k,y0:y-.6})})}
+ // === Módulo 6: tambor ===
+ {const d=new THREE.Mesh(new THREE.CylinderGeometry(1.15,1.15,.9,28),mat(0xd8342c,{roughness:.3}));d.rotation.x=Math.PI/2;d.position.set(-8.0,-9.6,.5);add('drum',d);drumObs.d=d;
+  const rim=new THREE.Mesh(new THREE.TorusGeometry(1.15,.09,8,28),mat(0xcfd6df));rim.position.set(-8.0,-9.6,.97);add('drum',rim);
+  const h=box(.3,1.8,.3,0xffd23f);h.geometry.translate(0,.9,0);h.position.set(-6.2,-8.3,.5);add('drum',h);drumObs.h=h;
+  const hh=new THREE.Mesh(new THREE.SphereGeometry(.3,12,8),mat(0xff3b30));hh.position.set(0,1.8,0);h.add(hh);hh.userData.solid=hh.material;MOD.drum.push(hh)}
+ const w=new THREE.Mesh(new THREE.CylinderGeometry(2.4,2.4,2,28),mat(0xcfd6df));w.rotation.x=Math.PI/2;w.position.set(-6.5,14,.2);add('wheel',w);
+ const mgeo=new THREE.SphereGeometry(MR,18,12);
+ S.m=marbles.map(i=>{const mm=new THREE.Mesh(mgeo,mat([0xff3b30,0x35d0ff,0xffd23f,0x34d399][i%4],{roughness:.08,metalness:.35}));mm.position.z=.4;sc.add(mm);return mm});
+ // estado de módulos
+ const built={gears:CH>=1,lift:CH>=2,ramp:CH>=3,gate:CH>=4,bells:CH>=5,drum:CH>=6,wheel:CH>=9};
+ Object.keys(MOD).forEach(k=>MOD[k].forEach(o=>{if(o.isMesh){o.material=built[k]?o.userData.solid:ghost}else if(o.isGroup){}}));
+ S.built=built;
+}
+function camAt(t){let a=CAMK[0],b=CAMK[CAMK.length-1];for(let i=0;i<CAMK.length-1;i++){if(t>=CAMK[i].t&&t<=CAMK[i+1].t){a=CAMK[i];b=CAMK[i+1];break}}
+ if(t<=CAMK[0].t)return CAMK[0];if(t>=CAMK[CAMK.length-1].t)return CAMK[CAMK.length-1];const f=sm((t-a.t)/(b.t-a.t));return {x:lerp(a.x,b.x,f),y:lerp(a.y,b.y,f),d:lerp(a.d,b.d,f)}}
+function chainPos(s){const Lup=YT-YB,arc=Math.PI*RS;s=((s%(2*Lup+2*arc))+(2*Lup+2*arc))%(2*Lup+2*arc);
+ if(s<Lup)return {x:LX+RS,y:YB+s,a:Math.PI/2};if(s<Lup+arc){const th=(s-Lup)/RS;return {x:LX+RS*Math.cos(th),y:YT+RS*Math.sin(th),a:Math.PI/2+th}}
+ if(s<2*Lup+arc){const u=s-Lup-arc;return {x:LX-RS,y:YT-u,a:-Math.PI/2}}const th=(s-2*Lup-arc)/RS;return {x:LX-RS*Math.cos(th),y:YB-RS*Math.sin(th),a:-Math.PI/2+th}}
+function animExtra(t){
+ if(CH>=4&&seg.length){const w=seg.find(q=>q.kind==='wait'),tr=w.t0+w.dur,ph=(((t-tr)/DEL)%1+1)%1,open=(ph<.18||ph>.9)?1:0;
+  gateObs.cam.rotation.z=-2*Math.PI*t/DEL;gateObs.arm.rotation.z=lerp(gateObs.arm.rotation.z,open?-.9:0,.4);gateObs.arm.position.y=10.0+(open?.5:0)}
+ if(CH>=5)bellObs.forEach(o=>{const rs=seg.filter(q=>q.kind==='roll');const te=rs[o.k].t0+rs[o.k].dur,ph=(((t-te)/DEL)%1+1)%1,f=Math.exp(-ph*DEL*7);
+  if(S.built.bells){o.m.material.emissive.setHex(0xffffff);o.m.material.emissiveIntensity=f*.9;o.m.scale.set(1+.15*f,1,1)}})
+ if(CH>=6){const c=seg[seg.length-1],te=c.t0+c.dur,ph=(((t-te)/DEL)%1+1)%1,f=Math.exp(-ph*DEL*10);
+  drumObs.h.rotation.z=.9-1.0*Math.min(1,f*1.3);drumObs.d.scale.set(1+.05*f,1+.05*f,1)}}
+function setT(t){
+ const c=camAt(t);cam.position.set(c.x+Math.sin(t*.35)*1.2,c.y+Math.sin(t*.25)*.6,c.d);cam.lookAt(c.x,c.y,0);
+ // engranajes
+ const th4=VL/RS*t,G=S.g,N=[20,40,24,36],n4=N[3],n3=N[2],n2=N[1],n1=N[0];
+ const t3=-(th4-(Math.PI-Math.PI/n4))*n4/n3,t2=t3,t1=-(t2-(Math.PI-Math.PI/n2))*n2/n1;
+ G[0].rotation.z=t1;G[1].rotation.z=t2;G[2].rotation.z=t3;G[3].rotation.z=th4;
+ MOD.lift.forEach(o=>{if(o.userData&&o.userData.rot)o.rotation.z=th4});
+ // cadena y cestas
+ const Lloop=2*(YT-YB)+2*Math.PI*RS;links.forEach((l,i)=>{const p=chainPos(VL*t+i*Lloop/links.length);l.position.set(p.x,p.y,.7);l.rotation.z=p.a});
+ const s0=3.5+((VL*t)%GAP);cups.forEach((g,i)=>{const p=chainPos(s0+i*GAP-GAP);g.position.set(p.x,p.y,.7);g.rotation.z=p.a-Math.PI/2;g.userData.parts.forEach(o=>{o.position.copy(o.position);});});
+ cups.forEach((g,i)=>{const p=chainPos(s0+(i-1)*GAP);const up=Math.cos(p.a-Math.PI/2)>-2;g.userData.parts.forEach((o,k)=>{const dx=k===0?.55:0,dy=k===0?-.1:.2;const ca=Math.cos(p.a-Math.PI/2),sa=Math.sin(p.a-Math.PI/2);o.position.set(p.x+dx*ca-dy*sa+.0,p.y+dx*sa+dy*ca,.7);o.rotation.z=p.a-Math.PI/2})});
+ // canicas
+ S.m.forEach((mm,i)=>{if(CH<2){mm.visible=false;return}const p=posAt(t-i*DEL);mm.visible=CH>=3||p.k==='lift';if(!mm.visible)return;mm.position.set(p.x,p.y,.4)});
+ animExtra(t);
+ R.render(sc,cam);
+ // texto
+ const f=(id,txt,a,b,fade)=>{const e=document.getElementById(id);e.innerHTML=txt;e.style.opacity=(t>=a&&t<=b)?Math.min(1,(t-a)/.3,(b-t)/.3):0};
+ f('kick',S.kicker||'',0.2,total-0.3);f('hook',S.hook||'',0.3,3.6);f('neu',S.neu||'',4.2,8);f('end',S.end||'',total-3.2,total-0.2);
+ document.getElementById('bar').style.width=(t/total*100)+'%';
+}
+</script>
